@@ -42,6 +42,7 @@ jobs:
           WEWORK_WEBHOOK_URL: ${{ secrets.WEWORK_BRIEF_WEBHOOK_URL }}
           WEWORK_MSG_TYPE: text
           AI_ANALYSIS_ENABLED: ${{ secrets.AI_ANALYSIS_ENABLED }}
+          WEB_SEARCH_API_KEY: ${{ secrets.WEB_SEARCH_API_KEY }}
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
           AI_MODEL: ${{ secrets.AI_MODEL }}
           AI_API_BASE: ${{ secrets.AI_API_BASE }}

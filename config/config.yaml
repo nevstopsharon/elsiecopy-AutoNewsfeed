@@ -66,6 +66,10 @@ platforms:
   api_url: ""                            # 热榜数据 API 地址（留空使用默认地址）
                                         # 如果你自行部署了 newsnow，填入你的地址，如: https://your-domain.com/api/s
   sources:
+    - id: "steam"
+      name: "Steam 在线人数"
+    - id: "tencent-hot"
+      name: "腾讯新闻 综合早报"
     - id: "toutiao"
       name: "今日头条"
       expected_domain: "toutiao.com"
@@ -159,9 +163,9 @@ rss:
 #   - 默认内置 DeepSeek 搜索引擎，后续也可接入其他搜索服务
 # ===============================================================
 web_search:
-  enabled: false                      # 是否开启联网搜索（true=开启, false=关闭，默认关闭）
+  enabled: true                      # 是否开启联网搜索（true=开启, false=关闭，默认关闭）
   provider: "deepseek"                # 搜索引擎（默认 deepseek，后续可扩展其他引擎）
-  queries_file: ""                    # 搜索任务文件（留空默认用 config/search_queries.txt）
+  queries_file: "events_search.txt"                    # 搜索任务文件（留空默认用 config/search_queries.txt）
                                       # 自定义文件可放到 config/custom/search/ 目录，直接填文件名即可
 
   query_mode: "direct"                # 怎么处理你写的搜索内容：
@@ -207,7 +211,7 @@ report:
                                       # keyword = 按关键词分组显示
                                       # platform = 按平台/来源分组显示
 
-  sort_by_position_first: false       # 关键词模式排序（仅 display_mode=keyword 时生效）
+  sort_by_position_first: true       # 关键词模式排序（仅 display_mode=keyword 时生效）
                                       # true = 按 frequency_words.txt 的定义顺序
                                       # false = 按匹配到的热点条数排序（多的在前）
 
@@ -271,12 +275,12 @@ display:
   # 调整顺序：剪切粘贴整行即可
   # 要显示某个区域，需同时：1. 在此列表中  2. 下方 regions 对应开关为 true
   region_order:
-    - new_items                           # 1️⃣ 新增热点区域
-    - hotlist                             # 2️⃣ 热榜区域（关键词匹配 / AI 智能筛选）
-    - rss                                 # 3️⃣ RSS 订阅区域
-    - web_search                          # 4️⃣ 联网搜索区域（按提示词主动搜全网）
-    - standalone                          # 5️⃣ 独立展示区
-    - ai_analysis                         # 6️⃣ AI 分析区域
+    - web_search        # 滨州项目、全国行业及国际设计案例
+    - hotlist           # AI 优先，按关键词组文件顺序
+    - rss
+    - new_items
+    - standalone        # 分平台看本期榜单
+    - ai_analysis       # 行业与 AI 的业务联系
 
   # 推送区域开关（需配合上方 region_order 使用）
   regions:
@@ -286,15 +290,15 @@ display:
 
     rss: true                         # RSS 订阅区域（true=显示并分析, false=隐藏并跳过分析）
     web_search: true                  # 联网搜索区域（true=显示, false=隐藏）
-    standalone: false                 # 独立展示区：完整热榜/RSS，不受关键词过滤（true=显示, false=隐藏）
+    standalone: true                 # 独立展示区：完整热榜/RSS，不受关键词过滤（true=显示, false=隐藏）
     ai_analysis: true                 # AI 分析区域（true=显示, false=隐藏）
 
   # 独立展示区：将指定平台/RSS 完整展示，不受关键词过滤
   # 推送展示由 regions.standalone 控制，AI 分析由 ai_analysis.include_standalone 控制
   standalone:
-    platforms: ["zhihu", "wallstreetcn-hot"]     # 热榜平台 ID 列表（如 ["zhihu", "weibo"]）
+    platforms: ["steam", "tencent-hot", "toutiao", "baidu", "wallstreetcn-hot", "thepaper", "bilibili-hot-search", "cls-hot", "ifeng", "tieba", "weibo", "douyin", "zhihu"]     # 热榜平台 ID 列表（如 ["zhihu", "weibo"]）
     rss_feeds: []                                # RSS 源 ID 列表（如 ["hacker-news"]）
-    max_items: 20                                # 每个源最多展示条数（0=不限制）
+    max_items: 3                                # 每个源最多展示条数（0=不限制）
 
 
 # ===============================================================
@@ -463,7 +467,7 @@ ai_analysis:
                                     # 开启 schedule 后此项仍为总开关：false=永远不分析，true=由调度控制
 
   language: "Chinese"               # 分析报告语言（如 "English", "Korean", "法语"）
-  prompt_file: "ai_analysis_prompt.txt"   # 提示词文件（相对于 config 目录）
+  prompt_file: "events_ai_prompt.txt"   # 提示词文件（相对于 config 目录）
 
   mode: "follow_report"             # AI 分析模式（可独立于 report.mode）
                                     # follow_report = 跟随 report.mode（默认）
@@ -472,7 +476,7 @@ ai_analysis:
   max_news_for_analysis: 150        # 参与分析的新闻数量上限（控制 token 成本的关键项）
                                     # 热榜优先占用配额，RSS 用剩余配额，独立展示区不受此限制
 
-  include_rss: false                # 是否包含 RSS 内容进行分析（true=包含, false=不包含）
+  include_rss: true                # 是否包含 RSS 内容进行分析（true=包含, false=不包含）
   include_web_search: true          # 是否把联网搜索结果（含摘要）一起给 AI 分析（true=包含, false=不包含）
   search_summary_max_chars: 300     # 每条联网搜索结果最多发给 AI 多少字的摘要（控制 AI 费用）
   include_standalone: true          # 是否纳入独立展示区数据（true=纳入, false=不纳入）

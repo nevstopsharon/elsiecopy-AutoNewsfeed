@@ -1,0 +1,51 @@
+# 山东滨州活动设计团队。每个主题内各行分别检索，@ 是展示上限，~ 是发布时间窗口。
+[SEARCH_TOPICS]
+
+[滨州及周边项目机会]
+滨州 商业广场 节庆美陈 采购公告
+滨州 总工会 青年联谊 活动服务 招募
+山东 文旅 灯会 氛围营造 项目 成交公告
+@3
+~14d
+
+[全国婚庆行业动态]
+婚博会 婚宴预订 客单价 调研 报告
+婚礼堂 婚宴酒店 新开业 宴会厅 改造
+婚庆服务 行业协会 婚礼消费 调查
+@4
+~30d
+
+[新潮婚礼实景]
+婚礼设计 实景 婚礼堂 灯光 花艺 设计团队
+户外婚礼 雨备 仪式区 宴会长桌 实景 案例
+real wedding reception tablescape lighting floral installation designer credits
+@4
+~30d
+
+[年会舞台与互动]
+企业年会 舞美设计 灯光设计 现场 执行团队
+经销商大会 员工盛典 互动环节 舞台搭建 案例
+corporate gala awards dinner stage design audience participation case study
+@4
+~30d
+
+[青年联谊与相亲玩法]
+工会 青年联谊 轮换分组 破冰 互动 活动回顾
+青年交友 活动复盘 任务卡 双向选择 桌游
+singles mixer icebreaker conversation cards rotation event recap
+@4
+~30d
+
+[国际商业美陈与橱窗]
+retail window display installation making of materials design studio
+shopping mall atrium installation modular fabrication case study
+百货店 ショーウィンドウ 空間演出 制作事例
+@4
+~60d
+
+[节庆与公共空间装置]
+元旦 春节 商业街区 灯光装置 新春美陈 落地案例
+商场 节庆装置 模块化 可拆装 材料 施工
+festival of light public art installation artist fabrication behind the scenes
+@4
+~60d

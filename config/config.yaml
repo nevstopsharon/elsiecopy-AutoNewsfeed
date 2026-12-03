@@ -131,6 +131,15 @@ rss:
   # - 正整数：覆盖全局设置，只推送此天数内的文章
   # - 0：禁用此频道的新鲜度过滤，推送所有文章
   feeds:
+    - id: x-thsottiaux
+      name: Tibo · Codex
+      url: https://fxtwitter.com/thsottiaux/feed.xml
+    - id: x-realdonaldtrump
+      name: 特朗普
+      url: https://fxtwitter.com/realDonaldTrump/feed.xml
+    - id: x-elonmusk
+      name: 马斯克
+      url: https://fxtwitter.com/elonmusk/feed.xml
     - id: "hacker-news"
       name: "Hacker News"
       url: "https://hnrss.org/frontpage"
@@ -297,7 +306,7 @@ display:
   # 推送展示由 regions.standalone 控制，AI 分析由 ai_analysis.include_standalone 控制
   standalone:
     platforms: ["steam", "tencent-hot", "toutiao", "baidu", "wallstreetcn-hot", "thepaper", "bilibili-hot-search", "cls-hot", "ifeng", "tieba", "weibo", "douyin", "zhihu"]     # 热榜平台 ID 列表（如 ["zhihu", "weibo"]）
-    rss_feeds: []                                # RSS 源 ID 列表（如 ["hacker-news"]）
+    rss_feeds: ["x-thsottiaux", "x-realdonaldtrump", "x-elonmusk"]                                # RSS 源 ID 列表（如 ["hacker-news"]）
     max_items: 3                                # 每个源最多展示条数（0=不限制）
 
 

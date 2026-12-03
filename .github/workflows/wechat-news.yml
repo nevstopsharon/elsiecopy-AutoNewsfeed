@@ -1,0 +1,53 @@
+name: WeChat news
+
+on:
+  schedule:
+    # 北京时间 09:00、18:00 开始采集，完成后由原生企业微信渠道发送。
+    - cron: '0 1,10 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wechat-news
+  cancel-in-progress: false
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check dedicated group
+        id: group
+        env:
+          HOOK: ${{ secrets.WEWORK_BRIEF_WEBHOOK_URL }}
+        run: |
+          if [ -n "$HOOK" ]; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          else
+            echo '尚未绑定目标内部群的新闻机器人，已跳过推送。'
+          fi
+      - uses: actions/checkout@v6
+        if: steps.group.outputs.ready == 'true'
+      - uses: actions/setup-python@v6
+        if: steps.group.outputs.ready == 'true'
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v7
+        if: steps.group.outputs.ready == 'true'
+      - name: Send with TrendRadar
+        if: steps.group.outputs.ready == 'true'
+        env:
+          WEWORK_WEBHOOK_URL: ${{ secrets.WEWORK_BRIEF_WEBHOOK_URL }}
+          WEWORK_MSG_TYPE: text
+          AI_ANALYSIS_ENABLED: ${{ secrets.AI_ANALYSIS_ENABLED }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_MODEL: ${{ secrets.AI_MODEL }}
+          AI_API_BASE: ${{ secrets.AI_API_BASE }}
+          S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
+          S3_BUCKET_NAME: ${{ secrets.S3_BUCKET_NAME }}
+          S3_ENDPOINT_URL: ${{ secrets.S3_ENDPOINT_URL }}
+          S3_REGION: ${{ secrets.S3_REGION }}
+        run: uv run --frozen --no-dev python -m trendradar

@@ -6,15 +6,24 @@
 
 Deploy in <strong>30 seconds</strong> — Say goodbye to endless scrolling, only see the news you truly care about
 
-<a href="https://trendshift.io/repositories/14726" target="_blank"><img src="https://trendshift.io/api/badge/repositories/14726" alt="sansan0%2FTrendRadar | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
+<a href="https://trendradar.sandev.cc/en/" title="TrendRadar Official Website"><strong>🌐 Official Website</strong></a> · <a href="https://trendradar.sandev.cc/en/docs/quick-start/" title="TrendRadar Docs"><strong>📖 Documentation</strong></a> · <a href="https://trendradar.sandev.cc/en/docs/self-hosted-sources/" title="Self-hosted news sources with AI"><strong>AI Self-Hosted Sources</strong></a>
+
+<a href="https://trendshift.io/repositories/14726?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-14726" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/14726/monthly" alt="sansan0%2FTrendRadar | Trendshift" width="250" height="55"/></a>
+<a href="https://www.star-history.com/?type=date&repos=sansan0%2Ftrendradar" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=sansan0/trendradar&theme=dark" /><img alt="Star History Rank" src="https://api.star-history.com/badge?repo=sansan0/trendradar" width="196" height="55" /></picture></a>
 
 [![GitHub Stars](https://img.shields.io/github/stars/sansan0/TrendRadar?style=flat-square&logo=github&color=yellow)](https://github.com/sansan0/TrendRadar/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/sansan0/TrendRadar?style=flat-square&logo=github&color=blue)](https://github.com/sansan0/TrendRadar/network/members)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg?style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/version-v6.6.2-blue.svg)](https://github.com/sansan0/TrendRadar)
-[![MCP](https://img.shields.io/badge/MCP-v4.0.2-green.svg)](https://github.com/sansan0/TrendRadar)
-[![RSS](https://img.shields.io/badge/RSS-Feed_Support-orange.svg?style=flat-square&logo=rss&logoColor=white)](https://github.com/sansan0/TrendRadar)
-[![AI Translation](https://img.shields.io/badge/AI-Multi--Language-purple.svg?style=flat-square)](https://github.com/sansan0/TrendRadar)
+[![Version](https://img.shields.io/badge/version-v6.12.0-blue.svg)](https://github.com/sansan0/TrendRadar)
+[![MCP](https://img.shields.io/badge/MCP-v4.2.0-green.svg)](https://github.com/sansan0/TrendRadar)
+[![Docker Pulls](https://img.shields.io/docker/pulls/wantcat/trendradar?style=flat-square&logo=docker&logoColor=white&label=TrendRadar%20Pulls&color=2496ED)](https://hub.docker.com/r/wantcat/trendradar)
+[![Docker Pulls](https://img.shields.io/docker/pulls/wantcat/trendradar-mcp?style=flat-square&logo=docker&logoColor=white&label=MCP%20Pulls&color=2496ED)](https://hub.docker.com/r/wantcat/trendradar-mcp)
+[![RSS](https://img.shields.io/badge/RSS-Feed_Support-orange.svg?style=flat-square&logo=rss&logoColor=white)](#rss-feed-support-v450-new)
+[![Web Search](https://img.shields.io/badge/Web_Search-Scheduled_Tracking-F59E0B.svg?style=flat-square)](#web-search-support-v6120-new)
+[![AI Translation](https://img.shields.io/badge/AI-Multi--Language-purple.svg?style=flat-square)](#ai-multi-language-translation-v520-new)
+[![MCP Support](https://img.shields.io/badge/MCP-AI_Analysis-FF6B6B?style=flat-square&logo=ai&logoColor=white)](#-mcp-clients)
+[![AI Analysis Push](https://img.shields.io/badge/AI-Analysis_Push-FF6B6B?style=flat-square&logo=openai&logoColor=white)](#ai-analysis-push-v500-new)
+[![AI Smart Filter](https://img.shields.io/badge/AI-Smart_News_Filter-9B59B6?style=flat-square&logo=openai&logoColor=white)](#ai-smart-news-filtering-v650-new)
 
 [![WeWork](https://img.shields.io/badge/WeWork-Notification-00D4AA?style=flat-square)](https://work.weixin.qq.com/)
 [![WeChat](https://img.shields.io/badge/WeChat-Notification-00D4AA?style=flat-square)](https://weixin.qq.com/)
@@ -28,12 +37,11 @@ Deploy in <strong>30 seconds</strong> — Say goodbye to endless scrolling, only
 [![Generic Webhook](https://img.shields.io/badge/Generic-Webhook-607D8B?style=flat-square&logo=webhook&logoColor=white)](#)
 
 
-[![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-Automation-2088FF?style=flat-square&logo=github-actions&logoColor=white)](https://github.com/sansan0/TrendRadar)
+[![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-Automation-2088FF?style=flat-square&logo=github-actions&logoColor=white)](#-quick-start)
 [![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-Deployment-4285F4?style=flat-square&logo=github&logoColor=white)](https://sansan0.github.io/TrendRadar)
-[![Docker](https://img.shields.io/badge/Docker-Deployment-2496ED?style=flat-square&logo=docker&logoColor=white)](https://hub.docker.com/r/wantcat/trendradar)
-[![MCP Support](https://img.shields.io/badge/MCP-AI_Analysis-FF6B6B?style=flat-square&logo=ai&logoColor=white)](https://modelcontextprotocol.io/)
-[![AI Analysis Push](https://img.shields.io/badge/AI-Analysis_Push-FF6B6B?style=flat-square&logo=openai&logoColor=white)](#)
-[![AI Smart Filter](https://img.shields.io/badge/AI-Smart_News_Filter-9B59B6?style=flat-square&logo=openai&logoColor=white)](#)
+[![Docker](https://img.shields.io/badge/Docker-Deployment-2496ED?style=flat-square&logo=docker&logoColor=white)](#6-docker-deployment)
+[![Local Deploy](https://img.shields.io/badge/Local-Deployment-28A745?style=flat-square&logo=python&logoColor=white)](#local-deploy)
+[![Cloudflare Pages](https://img.shields.io/badge/Cloudflare_Pages-Deployment-F38020?style=flat-square&logo=cloudflare&logoColor=white)](#cloudflare-deploy)
 
 </div>
 
@@ -56,8 +64,8 @@ Deploy in <strong>30 seconds</strong> — Say goodbye to endless scrolling, only
 |   |   |   |
 |:---:|:---:|:---:|
 | [🚀 **Quick Start**](#-quick-start) | [AI Analysis](#-ai-analysis) | [⚙️ **Configuration Guide**](#configuration-guide) |
-| [Docker Deployment](#6-docker-deployment) | [MCP Clients](#-mcp-clients) | [📝 **Changelog**](#-changelog) |
-| [🎯 **Core Features**](#-core-features) | [☕ **Support Project**](#-support-project) | [📚 **Related Projects**](#-related-projects) |
+| [Docker Deployment](#6-docker-deployment) / [Local Deploy](#local-deploy) | [MCP Clients](#-mcp-clients) | [📝 **Changelog**](#-changelog) |
+| [🎯 **Core Features**](#-core-features) | [💬 **Community**](#community) | [📚 **Related Projects**](#-related-projects) |
 
 </div>
 
@@ -136,30 +144,17 @@ After communication, the author indicated no concerns about server pressure, but
 
 ## 🪄 Sponsors
 
-<div align="center">
+> **[DeepSider API](https://www.deepsiderapi.com/?utm_source=trendradar)** provides unified access to leading AI models, including GPT, Claude, Gemini, and DeepSeek, through a single API key. It uses official channels from major providers, with no account pools or reverse-engineered APIs. Pay-as-you-go billing and real-time usage monitoring make it easy to add AI to your automated workflows.
 
-> **Sponsorship Open**
-
-</div>
+<a href="https://www.deepsiderapi.com/?utm_source=trendradar"><img src="_image/banner-deepsider.webp" alt="DeepSider API: one API key connects leading AI models worldwide; official channels from major providers, with no account pools or reverse-engineered APIs" width="100%"></a>
 
 <br>
 
-<a name="-support-project"></a>
+<p align="center">
+<a href="https://trendradar.sandev.cc/en/sponsors/">Interested in sponsoring? View sponsorship and partnership details</a>
+</p>
 
-### ❤️ Find it useful? Support TrendRadar
-
-> If TrendRadar has captured value for you, give it some fuel to keep evolving
->
-> Any amount is welcome; even 1 RMB is a gesture of encouragement for open source. Feel free to leave a note with your donation (´▽`ʃ♡ƪ)
-
-<div align="center">
-
-| WeChat Pay | Alipay |
-| --- | --- |
-| <img src="https://cdn-1258574687.cos.ap-shanghai.myqcloud.com/img/%2F2025%2F07%2F17%2F2ae0a88d98079f7e876c2b4dc85233c6-9e8025.JPG" width="240" alt="WeChat Pay"> | <img src="https://cdn-1258574687.cos.ap-shanghai.myqcloud.com/img/%2F2025%2F07%2F17%2F1ed4f20ab8e35be51f8e84c94e6e239b4-fe4947.JPG" width="240" alt="Alipay"> |
-
-</div>
-
+<br>
 
 ### 🤝 Attribution & Secondary Development
 
@@ -168,22 +163,47 @@ If you utilize the core code or draw inspiration from the logic of this project,
 This contributes to the sustainable maintenance of the project and the growth of the community. Thank you for your respect and support! ❤️
 
 
-### 💬 Feedback & Community
+<a name="community"></a>
+
+### 💬 Community
 
 * **GitHub Issues**: Best for specific technical issues. Please provide complete information (screenshots, error logs, etc.) to help locate the problem quickly.
 * **WeChat Official Account**: It is recommended to leave comments under relevant articles. If you need to ask questions in the background, **liking/recommending** the article first is the best "icebreaker," and I can feel your appreciation (´▽`ʃ♡ƪ).
-* **QQ Group**: Follow the WeChat Official Account and reply "**交流群**" to join. Whether you're an AI beginner or a seasoned developer, looking for help or sharing ideas, you're welcome here. The group is all about mutual help and brainstorming — please read the group announcement first; describe your issue clearly with screenshots, and fellow members will help when available. Community wisdom is often faster and more comprehensive than any single person 🤝
 
 > **Friendly Reminder**:
 > This project is for open-source sharing, not a commercial product. Treat the author as a friend, not customer service, for better communication efficiency!
 
 <div align="center">
 
-| Follow on WeChat |
-| --- |
-| <img src="_image/weixin.png" width="500" title="Silicon-based Tea Room"/> |
+| Follow on WeChat | QQ Group |
+| :---: | :---: |
+| <img src="_image/weixin.png" width="500" title="Silicon-based Tea Room"/> | <img src="_image/qq-group.png" alt="TrendRadar QQ group QR code, group number 1007671021" width="150"/> |
 
 </div>
+
+<br>
+
+<a name="-support-project"></a>
+
+### 🧩 Another tool by the author: SanFrame
+
+<table role="presentation">
+<tr>
+<td width="96" align="center">
+<a href="https://ocr.sandev.cc/en/"><img src="_image/sanframe-icon.webp" alt="SanFrame" width="72" height="72"></a>
+</td>
+<td align="left">
+<strong>A workspace for your clipboard and collected material</strong><br>
+Keep everyday screenshots, copied text, and file references locally on your computer with automatic source-app tags, mixed-type groups across images, text, and files, notes, highlighted search snippets, and related records. Includes frozen/scrolling capture with annotation, offline OCR, batch PDF recognition, and optional models for tables and formulas.
+<br><br>
+Mirror selected records and images one-way to a Markdown folder for tools like Obsidian. Use the built-in AI assistant or external MCP clients to search material and organize mixed-type groups, tags, and pins—while you control access scope, permissions, and local privacy (block private records or share redacted text only).
+<br><br>
+Pair Windows and macOS computers once to reconnect automatically on your local network with rule-based selective sync, and exchange text, images, and files with the SanFrame Transfer Android app. All features are free to use, with no account required.
+<br><br>
+<a href="https://ocr.sandev.cc/en/"><strong>Explore SanFrame →</strong></a>
+</td>
+</tr>
+</table>
 
 <br>
 
@@ -193,14 +213,29 @@ This contributes to the sustainable maintenance of the project and the growth of
 - **Tip**: Check [Changelog] to understand specific [Features]
 
 
-### 2026/03/28 - v6.6.0
+### 2026/11/21 - v6.12.0
 
-- **HTML Report Browser Enhancement**: Open the HTML report in a browser to unlock widescreen layout, Tab navigation for keyword groups and standalone sections, real-time title search, and more — email clients still show the original narrow layout with zero regression
-- **Dark Mode**: One-click toggle for dark theme with automatic preference persistence, ideal for nighttime reading
-- **One-Click Copy**: Hover over a news number to copy the title and link instantly for quick sharing
-- **Export Optimization**: Full-page and segmented screenshots merged into a dropdown export button; screenshots auto-revert to clean layout
-- **Keyboard Shortcuts**: `W` widescreen toggle, `D` dark mode, `/` search, `?` view all shortcuts
-- **Reading Progress Bar**: Real-time reading progress displayed at the top of the page
+- **New 3rd Data Source — Scheduled Web Search**: Beyond trending hotlists and RSS feeds, TrendRadar can now actively search the web on your schedule for specific topics (policies, company news, open-source releases, official announcements). Results appear in a dedicated Web Search section without being filtered out by `frequency_words.txt` or AI filtering
+- **Quality & Relevance Filtering Funnel**: Powered by DeepSeek Search API by default (with an extensible multi-provider architecture), filtering wide recalls by relevance score (`min_score`), site authority (`min_authority`), freshness window, per-topic display cap, and cross-day deduplication — plus optional `smart` mode to distill plain-language prompts into crisp search queries (cached daily)
+- **Full Pipeline & Visual Editor Integration**: Web Search integrates with all push channels (Feishu, DingTalk, WeWork, Telegram, Email, etc.), adds a dedicated "Web Search Topic Insights" section to AI analysis, supports per-period toggling in `timeline.yaml`, and adds visual editing for `web_search` and `search_queries.txt` in the web editor
+- **Modern Minimalist HTML Report & Rank Timeline Popover**: Redesigned every section into crisp neutral cards with unified outline SVG icons (zero emojis); hover or click any hotlist rank pill to view an inverted-Y rank-change sparkline chart and timestamp breakdown (including off-list gaps); added glassmorphic header metric tooltips, click-to-jump navigation, and a frosted floating dock with reading-progress ring and clickable shortcuts panel
+- **Email-Safe HTML Sanitization**: Automatically strips scripts, dead buttons, and interactive overlays before emailing (reducing email size by ~70%+ to stay safely below Gmail's 102KB clipping limit) while expanding every topic and section vertically
+
+### 2026/11/21 - mcp-v4.2.0
+
+- **4 New Web Search MCP Tools**: AI clients can query saved web search results (`get_latest_web_search`), search historical web findings (`search_web_history`), check web search status (`get_web_search_status`), and run on-demand live searches (`live_web_search`)
+- **DeepSeek Fetch for Article Reading**: `read_article` now supports DeepSeek Fetch to retrieve clean Markdown bodies directly from search results or news URLs
+- **Config Resource & Remote Sync**: Added the `config://search-queries` MCP resource and extended remote storage sync to cover `search/{date}.db`
+
+
+<details>
+<summary>👉 Click to expand: <strong>Historical Updates</strong></summary>
+
+### 2026/10/13 - v6.11.0
+
+- **Chinese and English Configuration Editing**: Switch the visual editor between Chinese and English and use English configuration templates to set application options, keywords, and schedules in your preferred language
+- **More Deployment Options**: Optionally deploy web reports to Cloudflare Pages automatically after crawling; added local deployment instructions using `uv` for running on your own computer
+- **Crawling and Configuration Reliability**: Retry temporary RSS request failures just once, immediately; fix fractional seconds and timezone offsets in timestamp parsing, regex matching in global filters, and custom AI parameter forwarding; avoid creating an empty database when a remote storage existence check fails
 
 ### 2026/02/09 - mcp-v4.0.0
 
@@ -210,9 +245,40 @@ This contributes to the sustainable maintenance of the project and the growth of
 - **Fixed channel detection**: ntfy no longer falsely reported as "configured" due to default server URL
 - **Code reuse**: Batch utilities now imported from trendradar core instead of duplicated
 
+### 2026/06/19 - v6.10.0
 
-<details>
-<summary>👉 Click to expand: <strong>Historical Updates</strong></summary>
+- **AI Translation Batch Processing**: Automatically splits large translation requests into batches, preventing single-request overflow failures
+- **Module Refactoring**: Split context.py and \_\_main\_\_.py, extracted AI filter pipeline into a standalone module for clearer responsibilities and easier maintenance
+- **Fixed Feishu Source Label Display**: Fixed source labels and AI standalone source overview being swallowed by CommonMark rendering in Feishu cards
+
+### 2026/06/02 - v6.9.0
+
+- **Platform Domain Safety Validation**: New `expected_domain` config option validates returned data link domains — mismatched data is automatically discarded with a warning, effectively preventing link hijacking or data tampering
+- **Custom Platform API URL**: Support self-hosting newsnow and configuring `api_url` to use your own data source
+
+### 2026/05/23 - v6.8.0
+
+- **HTML Report Major Enhancement**: Added report metadata display (generation time, data sources, version), dark mode auto-adaptation, improved Tab bar interaction, and trend arrow visualization for a significantly better browser reading experience
+- **Version Check CDN Multi-Source Fallback**: Version check API now supports automatic fallback across GitHub → jsDelivr → Cloudflare CDN sources, ensuring reliable update notifications even in restricted network environments
+- **Display Region Toggles**: HTML reports and emails now properly respect `display.regions.ai_analysis` and `display.regions.standalone` switches — disabled regions are no longer rendered
+- **Export Button Fix**: Fixed dropdown menu icons disappearing after clicking the export button
+- **Markdown Export Fix**: Fixed JS newline character escaping error in HTML report Markdown export
+
+### 2026/05/15 - v6.7.0
+
+- **Markdown Export**: New Markdown option in the report export dropdown — generate structured text with clickable links, perfect for LLM processing and cross-platform sharing ([#1121](https://github.com/sansan0/TrendRadar/issues/1121))
+- **RSS GUID Deduplication**: RSS storage now supports GUID field with priority order guid > url, preventing duplicate entries caused by URL changes for the same article
+- **Empty Title Protection**: Full-chain fallback logic across parser, renderer, and translation backfill ensures items without titles still display properly
+- **Translation Quality Enhancement**: Translation prompt now enforces numbered-item ordering preservation; empty translation results no longer overwrite original titles
+
+### 2026/03/28 - v6.6.0
+
+- **HTML Report Browser Enhancement**: Open the HTML report in a browser to unlock widescreen layout, Tab navigation for keyword groups and standalone sections, real-time title search, and more — email clients still show the original narrow layout with zero regression
+- **Dark Mode**: One-click toggle for dark theme with automatic preference persistence, ideal for nighttime reading
+- **One-Click Copy**: Hover over a news number to copy the title and link instantly for quick sharing
+- **Export Optimization**: Full-page and segmented screenshots merged into a dropdown export button; screenshots auto-revert to clean layout
+- **Keyboard Shortcuts**: `W` widescreen toggle, `D` dark mode, `/` search, `?` view all shortcuts
+- **Reading Progress Bar**: Real-time reading progress displayed at the top of the page
 
 ### 2026/03/12 - v6.5.0
 
@@ -931,9 +997,25 @@ Supports RSS/Atom feed crawling, keyword-based grouping and statistics (consiste
 
 > 💡 RSS uses the same `frequency_words.txt` for keyword filtering as trending
 
+### **Web Search Support** (v6.12.0 New)
+
+As TrendRadar's **third data source** alongside hotlists and RSS feeds, Web Search works like a personal research assistant that checks the open web on schedule for specific topics you care about (regulations, company updates, open-source releases, official announcements):
+
+- **Dedicated Display, Never Over-Filtered**: Because you explicitly choose each search topic, results appear in their own "Web Search" section and **bypass `frequency_words.txt` and AI filtering**
+- **Simple Blank-Line Syntax**: Write topics in `config/search_queries.txt` separated by a blank line; supports handy modifiers like `site:gov.cn` (restrict to official sites), `-site:` (block domains), `!word` (exclude words), `@N` (item cap), and `~Nd` (freshness window)
+- **Built-In Quality Funnel**: Fetches wide results and narrows them down by relevance score (`min_score`), site authority (`min_authority`), per-topic count cap (`max_items_per_topic`), and cross-day deduplication
+- **Plain-Language Smart Queries**: Set `query_mode: "smart"` to write natural-language prompts — AI distills them into crisp search queries and caches them daily to avoid extra calls
+- **Independent Scheduling & AI Synthesis**: Toggle `search` per time period in `timeline.yaml`, automatically include findings in AI analysis ("Web Search Topic Insights"), or run TrendRadar in **Web-Search-only mode**
+
+> 💡 For step-by-step setup, see [Configuration Guide - Let TrendRadar search the web on a schedule](#13-let-trendradar-search-the-web-on-a-schedule)
+
 ### **Visual Configuration Editor**
 
-A web-based graphical configuration interface — no need to manually edit YAML files. Complete all configuration changes and exports through simple forms.
+In Guided mode, try changing one news source or keyword and copy the corresponding file into your project. Return to the same browser to resume that step. Open **Changes & restore** to compare your edits with the bundled defaults.
+
+Pro mode lets you edit all seven files side by side, including the main settings, timeline, keyword rules, search topics and three AI text files. Select a field or text section in the source to locate its form control. Edits in the form update the source.
+
+Switch between Chinese and English and use English configuration templates to set application options, keywords, and schedules in your preferred language.
 
 👉 **Try it online**: [https://sansan0.github.io/TrendRadar/](https://sansan0.github.io/TrendRadar/)
 
@@ -960,8 +1042,8 @@ A web-based graphical configuration interface — no need to manually edit YAML 
 
 | Feature | Description | Default |
 |---------|-------------|---------|
-| **Scheduling System** | Per-day-of-week scheduling: assign different time periods, push modes, and AI analysis strategies to each day (Mon–Sun). **Each period can independently set its filter method (keyword/AI) and interest focus**, enabling different content at different times. 5 built-in presets (always_on / morning_evening / office_hours / night_owl / custom), or define your own. Supports weekday vs weekend differentiation, cross-midnight periods, per-period once-only dedup, and overlap conflict detection (v6.0.0 + v6.5.0) | morning_evening |
-| **Content Order Configuration** | Use `display.region_order` to adjust display order of all regions (hotlist, new items, RSS, standalone, AI analysis); use `display.regions` to toggle each region on/off (v5.2.0) | See config |
+| **Scheduling System** | Per-day-of-week scheduling: assign different time periods, push modes, web search switches, and AI analysis strategies to each day (Mon–Sun). **Each period can independently set its filter method (keyword/AI) and interest focus**, enabling different content at different times. 5 built-in presets (always_on / morning_evening / office_hours / night_owl / custom), or define your own. Supports weekday vs weekend differentiation, cross-midnight periods, per-period once-only dedup, and overlap conflict detection (v6.0.0 + v6.5.0 + v6.12.0) | morning_evening |
+| **Content Order Configuration** | Use `display.region_order` to adjust display order of all regions (hotlist, RSS, web search, new items, standalone, AI analysis); use `display.regions` to toggle each region on/off (v5.2.0 + v6.12.0) | See config |
 | **Display Mode Switch** | `keyword`=group by keyword, `platform`=group by platform (v4.6.0 new) | keyword |
 
 > 💡 For detailed configuration, see [Configuration Guide - Report Configuration](#7-report-configuration) and [Configuration Guide - Scheduling System](#8-when-will-i-receive-pushes)
@@ -1048,18 +1130,18 @@ ai_translation:
 
 > ⚠️ Some international media content may involve sensitive topics that AI models might refuse to translate. Please filter subscription sources based on your actual needs
 
-### **HTML Report Browser Enhancement** (v6.6.0 New)
+### **HTML Report Browser Enhancement & Email Compatibility** (v6.6.0 New · v6.12.0 Overhaul)
 
-Open the pushed HTML report in a browser to unlock an enhanced experience (email clients are unaffected):
+Open the generated HTML report in a browser for a calm minimalist layout and rich micro-interactions (while emails receive a dedicated clean edition):
 
-- **Widescreen Mode**: Auto-switches to 1200px wide layout on desktop, making full use of screen space
-- **Tab Navigation**: Both keyword groups and standalone sections support Tab switching — no more endless scrolling
-- **Dark Mode**: One-click dark theme toggle with automatic preference persistence
-- **Live Search**: Press `/` to open the search box and instantly filter news titles
-- **One-Click Copy**: Hover over a news number to copy the title and link
-- **Keyboard Shortcuts**: `W` widescreen, `D` dark mode, `/` search, `?` view all shortcuts
+- **Unified Minimalist Design & Zero Emojis**: Clean hairline-bordered white cards with subtle semantic badges across Hotlist, RSS, Web Search, Standalone, New Items, and AI Analysis in both light and dark modes
+- **Rank-Change Sparkline & Timestamp Popover**: Hover or click any hotlist rank pill to inspect its inverted-Y rank history chart and per-timestamp changes (including off-list gaps)
+- **Header Metric Tooltips & Click-to-Jump**: Hover top-bar stats for breakdowns across all three data sources and click to jump directly to any section
+- **Widescreen & Segmented Section Navigation**: Auto-switches to 1200px wide layout on desktop with smooth sliding section switcher and per-group tabs
+- **Fast Reading & One-Click Copy**: Press `/` to filter titles and snippets live; copy items from hotlist numbers, RSS cards, search query chips, or AI insight blocks; frosted floating dock includes a live reading-progress ring and clickable shortcuts panel (`W`, `D`, `/`, `?`)
+- **Email-Safe Sanitization**: Automatically strips scripts, interactive controls, and overlays before sending emails (~70%+ smaller, well below Gmail's 102KB clipping limit) while expanding all topics vertically
 
-> 💡 All enhancements are built on progressive enhancement — email clients still show the original 600px layout with zero regression
+> 💡 Local browser reports keep full interactivity while email pushes stay lightweight and clean with zero broken buttons
 
 ### **Flexible Storage Architecture (v4.0.0 Major Update)**
 
@@ -1119,6 +1201,37 @@ After running, the `index.html` generated in the root directory is the complete 
 >
 > ⚠️ The GitHub Actions auto-storage feature has been discontinued (this approach caused excessive load on GitHub servers, affecting platform stability).
 
+<a id="cloudflare-deploy"></a>
+
+### ☁️ Auto-Deploy to Cloudflare Pages (Optional · Faster Access in China)
+
+GitHub Pages can be slow to access from mainland China, while [Cloudflare Pages](https://pages.cloudflare.com/) offers more friendly access speeds. Once configured, GitHub Actions will automatically push the latest `index.html` to Cloudflare Pages on every run — no manual operation needed.
+
+> **Prerequisite**: You have completed the [GitHub Actions deployment](#-quick-start) and can generate the web report normally.
+
+**① Create a Cloudflare Pages project**
+
+Log in to the [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Pages** → choose **Upload assets**, enter a project name (e.g. `trendradar`, remember it), and upload any file to complete the initial creation (it will be overwritten by Actions later).
+
+**② Get your API Token and Account ID**
+
+- **API Token**: Top-right avatar → **My Profile** → **API Tokens** → **Create Token** → **Create Custom Token**, set permissions to `Account` → `Cloudflare Pages` → `Edit`, then copy the token after creation (shown only once).
+- **Account ID**: Found in the right sidebar of the **Workers & Pages** page (or at the bottom-right of any domain's **Overview** page).
+
+**③ Add 3 Secrets to your GitHub repository**
+
+Go to `Settings` → `Secrets and variables` → `Actions` → `New repository secret`, and add the following:
+
+| Name | Secret (Value) |
+|:---|:---|
+| `CLOUDFLARE_API_TOKEN` | The API Token created above |
+| `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare Account ID |
+| `CLOUDFLARE_PROJECT_NAME` | Your Cloudflare Pages project name (e.g. `trendradar`) |
+
+Once configured, the next GitHub Actions run will deploy automatically, accessible at `https://<project-name>.pages.dev`.
+
+> 💡 **Note**: If any of the three secrets is missing, Cloudflare deployment is skipped automatically without affecting news push or other features. To bind a custom domain, configure it under **Custom domains** in your Pages project.
+
 ### **Reduce APP Dependencies**
 
 Transform from "algorithm recommendation captivity" to "actively getting the information you want"
@@ -1141,18 +1254,51 @@ Transform from "algorithm recommendation captivity" to "actively getting the inf
 
 ### Choose the Deployment Method That Fits You
 
-#### 🅰️ Option A: Docker Deployment (Recommended 🔥)
+#### Ⓐ Option A: Docker Deployment (Recommended 🔥)
 
 * **Features**: More stable than GitHub Actions
 * **Best for**: Users with their own server, NAS, or an always-on PC
 
 👉 **[Jump to Docker Deployment Tutorial](#6-docker-deployment)**
 
-#### 🅱️ Option B: GitHub Actions Deployment (This Chapter ⬇️)
+#### Ⓑ Option B: GitHub Actions Deployment (This Chapter ⬇️)
 
 * **Features**: Data is stored in **Remote Cloud Storage** (no longer written to Git repo)
 * **Storage**: Configure cloud storage service (e.g. Cloudflare R2, Alibaba Cloud OSS, Tencent Cloud COS, etc.)
 * **Note**: Requires periodic check-in renewal (every 7 days)
+
+<a id="local-deploy"></a>
+
+#### Ⓒ Option C: Local Deployment (uv)
+
+* **Features**: Run directly on your machine, no Docker needed, great for development or Docker-free environments
+* **Best for**: Windows / Mac / Linux users (no Python required, uv manages it automatically)
+* **Steps**:
+
+   **1. Install uv** (skip if already installed, no Python required)
+
+   ```bash
+   # macOS / Linux
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+
+   # Windows (PowerShell)
+   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   ```
+
+   **2. Clone and run**
+
+   ```bash
+   git clone https://github.com/sansan0/TrendRadar.git
+   cd TrendRadar
+   uv sync          # Automatically installs Python and project dependencies
+   uv run python -m trendradar
+   ```
+
+   > 💡 **Tips**:
+   > - uv automatically manages Python versions, no manual Python installation needed
+   > - Windows users can also double-click `setup-windows.bat` (or `setup-windows-en.bat`) for one-click setup
+   > - Mac users can use `bash setup-mac.sh`
+   > - Before running, edit `config/config.yaml` to set up push channels and other settings, refer to the basic configuration flow below
 
 ### 1️⃣ Step 1: Get project code
 
@@ -1241,84 +1387,45 @@ Transform from "algorithm recommendation captivity" to "actively getting the inf
 <summary> <strong>👉 Click to expand: Feishu Bot</strong> (Message display is relatively friendly)</summary>
 <br>
 
+> **Note**: The original "Feishu BotBuilder" will be discontinued on June 30, 2026. Please use the **Custom Group Bot** method below. Existing BotBuilder webhook URLs will no longer work and need to be reconfigured.
+
 **Note**: If **AI Analysis** is enabled, Feishu push notifications may occasionally (approx. 5% probability) experience a few minutes of delay. This is likely due to the platform's internal compliance auditing for AI-generated content.
 
 **GitHub Secret Configuration (⚠️ Name must match exactly):**
 - **Name**: `FEISHU_WEBHOOK_URL` (Please copy and paste this name, do not type manually)
-- **Secret (Value)**: Your Feishu bot Webhook address (link starts with https://www.feishu.cn/flow/api/trigger-webhook/********)
-<br>
+- **Secret (Value)**: Your Feishu custom bot Webhook address (format: `https://open.feishu.cn/open-apis/bot/v2/hook/xxxxxxxxx`)
 
-Two methods available, **Method 1** is simpler, **Method 2** is more complex (but stable push)
+**Configuration Steps:**
 
-Method 1 discovered and suggested by **ziventian**, thanks to them. Default is personal push, group push can be configured via [#97](https://github.com/sansan0/TrendRadar/issues/97)
+1. Enter the target group, click the **More** button at the top right of the group, and click **Settings**.
 
-**Method 1:**
+![Group Settings](_image/feishu-bot/step1-group-settings.png)
 
-> For some users, additional operations needed to avoid "System Error". Need to search for the bot on mobile and enable Feishu bot application (suggestion from community, can refer)
+2. In the **Settings** panel on the right, click **Group Bots**.
 
-1. Open in PC browser https://botbuilder.feishu.cn/home/my-command
+![Group Bots](_image/feishu-bot/step2-group-bot.png)
 
-2. Click "New Bot Command"
+3. In the **Group Bots** panel, click **Add Bot**.
 
-3. Click "Select Trigger", scroll down, click "Webhook Trigger"
+4. In the **Add Bot** dialog, find and click **Custom Bot**.
 
-4. Now you'll see "Webhook Address", copy this link to local notepad temporarily, continue with next steps
+![Select Custom Bot](_image/feishu-bot/step3-custom-bot.png)
 
-5. In "Parameters" put the following content, then click "Done"
+5. Set the custom bot's avatar, name (e.g., "TrendRadar Trending Monitor") and description, then click **Add**.
 
-```json
-{
-  "message_type": "text",
-  "content": {
-    "text": "{{Content}}"
-  }
-}
-```
+![Set Bot Info](_image/feishu-bot/step4-set-name.png)
 
-6. Click "Select Action" > "Send via Official Bot"
+6. Copy the custom bot's **webhook address**, and click **Done**.
 
-7. Message title fill "TrendRadar Trending Monitor"
+> ⚠️ Please keep this webhook address safe. Do not publish it on GitHub, blogs, or any publicly accessible websites to prevent unauthorized use.
 
-8. Most critical part, click + button, select "Webhook Trigger", then arrange as shown in image
+![Copy Webhook URL](_image/feishu-bot/step5-webhook-url.png)
 
-![Feishu Bot Config Example](_image/feishu.png)
+7. Configure the copied Webhook address in GitHub Secrets as `FEISHU_WEBHOOK_URL`.
 
-9. After configuration, put Webhook address from step 4 into GitHub Secrets `FEISHU_WEBHOOK_URL`
-
-<br>
-
-**Method 2:**
-
-1. Open in PC browser https://botbuilder.feishu.cn/home/my-app
-
-2. Click "New Bot Application"
-
-3. After entering the created application, click "Process Design" > "Create Process" > "Select Trigger"
-
-4. Scroll down, click "Webhook Trigger"
-
-5. Now you'll see "Webhook Address", copy this link to local notepad temporarily, continue with next steps
-
-6. In "Parameters" put the following content, then click "Done"
-
-```json
-{
-  "message_type": "text",
-  "content": {
-    "text": "{{Content}}"
-  }
-}
-```
-
-7. Click "Select Action" > "Send Feishu Message", check "Group Message", then click the input box below, click "Groups I Manage" (if no group, you can create one in Feishu app)
-
-8. Message title fill "TrendRadar Trending Monitor"
-
-9. Most critical part, click + button, select "Webhook Trigger", then arrange as shown in image
-
-![Feishu Bot Config Example](_image/feishu.png)
-
-10. After configuration, put Webhook address from step 5 into GitHub Secrets `FEISHU_WEBHOOK_URL`
+> 💡 After configuration, you can click the bot avatar next to the group name to enter the custom bot details page and manage its settings.
+>
+> 📖 Official documentation: [Custom Bot Guide](https://open.feishu.cn/document/client-docs/bot-v3/add-custom-bot)
 
 </details>
 
@@ -3433,19 +3540,85 @@ Think the AI sounds too official? You can modify its prompt to change its style 
 
 </details>
 
+### 13. Let TrendRadar search the web on a schedule
+
+<details id="web-search-config">
+<summary>👉 Click to expand: <strong>Enable Scheduled Web Search (v6.12.0 New)</strong></summary>
+<br>
+
+#### When is Web Search useful?
+
+- **Hotlists** tell you what everyone is talking about, **RSS** follows fixed feeds, and **Web Search** acts like a research assistant that periodically searches the open web for specific niches (government policies, company releases, open-source launches).
+- Results appear in their own **Web Search** section and are **not filtered** by `frequency_words.txt` or AI filtering.
+
+#### 3 Steps to Enable
+
+**Step 1: Set up an API Key**
+
+Uses the **DeepSeek native Web Search API** by default (extensible to additional providers):
+- If you already configured a DeepSeek `AI_API_KEY`, **Web Search reuses it automatically**.
+- To use a separate key, set `WEB_SEARCH_API_KEY` (or `DEEPSEEK_API_KEY`) in GitHub Secrets / `.env` (or `web_search.providers.deepseek.api_key` in `config/config.yaml`).
+
+**Step 2: Add topics to `config/search_queries.txt`**
+
+Leave a blank line between topics (also editable in the visual config editor):
+
+```txt
+[GLOBAL_FILTER]
+clickbait
+-site:example-spam.com
+
+[SEARCH_TOPICS]
+
+[AI Policy & Regulation]
+AI infrastructure regulation policy latest update
+AI compute subsidy pilot policy
+@8
+~7d
+
+[Official Low-Altitude Policy]
+low altitude economy policy site:gov.cn
+@5
+~14d
+
+DeepSeek new open source model release
+```
+
+> 💡 **Quick syntax**: `[Topic Name]` sets a display title; `site:domain` limits to one site; `-site:domain` blocks a site; `!word` excludes matching results; `@N` caps items per topic; `~Nd` limits freshness to the last N days (`~0d` = unlimited).
+
+**Step 3: Turn it on in `config/config.yaml`**
+
+```yaml
+web_search:
+  enabled: true                   # Or set env var WEB_SEARCH_ENABLED=true
+  provider: "deepseek"
+  query_mode: "direct"            # direct = search as written | smart = AI distills long prompts (cached daily)
+  fetch_count: 20                 # Wide recall per query (same per-request cost on DeepSeek)
+  max_items_per_topic: 8          # Final display cap per topic after filtering
+  min_score: 0.45                 # Relevance threshold (0-1, higher = stricter)
+  min_authority: 0                # Site authority threshold (-1 any, 0 normal, 3 authoritative, 4 official)
+  freshness_days: 7               # Only keep pages from the last 7 days
+  dedup_days: 7                   # Avoid repeating the same URL across 7 days
+```
+
+> 💡 **Tips**: Control which time slots run Web Search via `search: true/false` in `config/timeline.yaml`; keep `ai_analysis.include_web_search: true` to get automatic "Web Search Topic Insights"; you can even disable `platforms` and `rss` to run TrendRadar purely as a scheduled web search tracker.
+
+</details>
+
 <br>
 
 ## ✨ AI Analysis
 
-TrendRadar v3.0.0 added **MCP (Model Context Protocol)** based AI analysis feature, allowing natural language conversations with news data for deep analysis.
+TrendRadar v3.0.0 added **MCP (Model Context Protocol)** based AI analysis feature, allowing natural language conversations with news data for deep analysis. **Starting with mcp-v4.2.0, MCP also supports historical web search queries, on-demand live web search, and DeepSeek Fetch article reading** (31 MCP tools & 5 config resources).
 
 
 ### ⚠️ Important Notice Before Use
 
 
-**Critical: AI features require local news data support**
+**Local News Data + Optional Live Web Search**
 
-AI analysis **does not** query real-time online data directly, but analyzes **locally accumulated news data** (stored in the `output` folder)
+- Hotlist and RSS analysis queries your **locally accumulated news data** stored under `output/` (`news/`, `rss/`, and `search/` SQLite databases);
+- When a DeepSeek API Key is configured, your AI client can also run on-demand web searches via `live_web_search` and fetch full Markdown article content via `read_article` (DeepSeek Fetch).
 
 
 #### Usage Instructions:
@@ -3820,7 +3993,15 @@ Any client supporting Model Context Protocol can connect to TrendRadar:
 - https://github.com/sansan0/bilibili-comment-analyzer
 
 
-[![Star History Chart](https://api.star-history.com/svg?repos=sansan0/TrendRadar&type=Date)](https://www.star-history.com/#sansan0/TrendRadar&Date)
+## Star History
+
+<a href="https://www.star-history.com/?type=date&repos=sansan0%2Ftrendradar">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=sansan0/trendradar&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=sansan0/trendradar&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=sansan0/trendradar&type=date&legend=top-left" />
+ </picture>
+</a>
 
 <br>
 

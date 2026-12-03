@@ -7,185 +7,23 @@ TrendRadar 主程序
 """
 
 import argparse
-import copy
-import json
 import os
-import re
-import sys
 import webbrowser
-from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List, Tuple, Optional
-
-import requests
+from typing import Dict, List, Optional, Tuple
 
 from trendradar.context import AppContext
 from trendradar import __version__
-from trendradar.core import load_config, parse_multi_account_config, validate_paired_configs
+from trendradar.core import load_config
 from trendradar.core.analyzer import convert_keyword_stats_to_platform_stats
 from trendradar.crawler import DataFetcher
 from trendradar.storage import convert_crawl_results_to_news_data
-from trendradar.utils.time import DEFAULT_TIMEZONE, is_within_days, calculate_days_old
+from trendradar.utils.time import DEFAULT_TIMEZONE, is_within_days, calculate_days_old, format_iso_time_friendly
 from trendradar.ai import AIAnalyzer, AIAnalysisResult
 from trendradar.core.scheduler import ResolvedSchedule
+from trendradar.commands import check_all_versions, run_doctor, run_test_notification, handle_status_commands
+from trendradar.commands.version import _fetch_remote_version, _parse_version
 
-
-def _parse_version(version_str: str) -> Tuple[int, int, int]:
-    """解析版本号字符串为元组"""
-    try:
-        parts = version_str.strip().split(".")
-        if len(parts) >= 3:
-            return int(parts[0]), int(parts[1]), int(parts[2])
-        return 0, 0, 0
-    except (ValueError, AttributeError, TypeError):
-        return 0, 0, 0
-
-
-def _compare_version(local: str, remote: str) -> str:
-    """比较版本号，返回状态文字"""
-    local_tuple = _parse_version(local)
-    remote_tuple = _parse_version(remote)
-
-    if local_tuple < remote_tuple:
-        return "⚠️ 需要更新"
-    elif local_tuple > remote_tuple:
-        return "🔮 超前版本"
-    else:
-        return "✅ 已是最新"
-
-
-def _fetch_remote_version(version_url: str, proxy_url: Optional[str] = None) -> Optional[str]:
-    """获取远程版本号"""
-    try:
-        proxies = None
-        if proxy_url:
-            proxies = {"http": proxy_url, "https": proxy_url}
-
-        headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-            "Accept": "text/plain, */*",
-            "Cache-Control": "no-cache",
-        }
-
-        response = requests.get(version_url, proxies=proxies, headers=headers, timeout=10)
-        response.raise_for_status()
-        return response.text.strip()
-    except Exception as e:
-        print(f"[版本检查] 获取远程版本失败: {e}")
-        return None
-
-
-def _parse_config_versions(content: str) -> Dict[str, str]:
-    """解析配置文件版本内容为字典"""
-    versions = {}
-    try:
-        if not content:
-            return versions
-        for line in content.splitlines():
-            line = line.strip()
-            if not line or "=" not in line:
-                continue
-            name, version = line.split("=", 1)
-            versions[name.strip()] = version.strip()
-    except Exception as e:
-        print(f"[版本检查] 解析配置版本失败: {e}")
-    return versions
-
-
-def check_all_versions(
-    version_url: str,
-    configs_version_url: Optional[str] = None,
-    proxy_url: Optional[str] = None
-) -> Tuple[bool, Optional[str]]:
-    """
-    统一版本检查：程序版本 + 配置文件版本
-
-    Args:
-        version_url: 远程程序版本检查 URL
-        configs_version_url: 远程配置文件版本检查 URL (返回格式: filename=version)
-        proxy_url: 代理 URL
-
-    Returns:
-        (need_update, remote_version): 程序是否需要更新及远程版本号
-    """
-    # 获取远程版本
-    remote_version = _fetch_remote_version(version_url, proxy_url)
-
-    # 获取远程配置版本（如果有提供 URL）
-    remote_config_versions = {}
-    if configs_version_url:
-        content = _fetch_remote_version(configs_version_url, proxy_url)
-        if content:
-            remote_config_versions = _parse_config_versions(content)
-
-    print("=" * 60)
-    print("版本检查")
-    print("=" * 60)
-
-    if remote_version:
-        print(f"远程程序版本: {remote_version}")
-    else:
-        print("远程程序版本: 获取失败")
-
-    if configs_version_url:
-        if remote_config_versions:
-            print(f"远程配置清单: 获取成功 ({len(remote_config_versions)} 个文件)")
-        else:
-            print("远程配置清单: 获取失败或为空")
-
-    print("-" * 60)
-
-    program_status = _compare_version(__version__, remote_version) if remote_version else "(无法比较)"
-    print(f"  主程序版本: {__version__} {program_status}")
-
-    config_files = [
-        Path("config/config.yaml"),
-        Path("config/timeline.yaml"),
-        Path("config/frequency_words.txt"),
-        Path("config/ai_interests.txt"),
-        Path("config/ai_analysis_prompt.txt"),
-        Path("config/ai_translation_prompt.txt"),
-    ]
-
-    version_pattern = re.compile(r"Version:\s*(\d+\.\d+\.\d+)", re.IGNORECASE)
-
-    for config_file in config_files:
-        if not config_file.exists():
-            print(f"  {config_file.name}: 文件不存在")
-            continue
-
-        try:
-            with open(config_file, "r", encoding="utf-8") as f:
-                local_version = None
-                for i, line in enumerate(f):
-                    if i >= 20:
-                        break
-                    match = version_pattern.search(line)
-                    if match:
-                        local_version = match.group(1)
-                        break
-
-                # 获取该文件的远程版本
-                target_remote_version = remote_config_versions.get(config_file.name)
-
-                if local_version:
-                    if target_remote_version:
-                        status = _compare_version(local_version, target_remote_version)
-                        print(f"  {config_file.name}: {local_version} {status}")
-                    else:
-                        print(f"  {config_file.name}: {local_version} (未找到远程版本)")
-                else:
-                    print(f"  {config_file.name}: 未找到本地版本号")
-        except Exception as e:
-            print(f"  {config_file.name}: 读取失败 - {e}")
-
-    print("=" * 60)
-
-    # 返回程序版本的更新状态
-    if remote_version:
-        need_update = _parse_version(__version__) < _parse_version(remote_version)
-        return need_update, remote_version if need_update else None
-    return False, None
 
 
 # === 主分析器 ===
@@ -231,13 +69,29 @@ class NewsAnalyzer:
         self.frequency_file = None
         self.filter_method = None  # None=使用全局配置 ctx.filter_method
         self.interests_file = None  # None=使用全局配置 ai_filter.interests_file
+        self.search_file = None     # None=使用全局配置 web_search.queries_file
         self.rank_threshold = self.ctx.rank_threshold
         self.is_github_actions = os.environ.get("GITHUB_ACTIONS") == "true"
         self.is_docker_container = self._detect_docker_environment()
         self.update_info = None
         self.proxy_url = None
         self._setup_proxy()
-        self.data_fetcher = DataFetcher(self.proxy_url)
+        self.data_fetcher = DataFetcher(
+            self.proxy_url,
+            api_url=self.ctx.config.get("PLATFORMS_API_URL") or None,
+        )
+
+        # RSS/平台/联网搜索元数据（用于报告头部展示）
+        self._rss_source_total = 0
+        self._rss_source_failed = 0
+        self._rss_total_count = 0
+        self._rss_matched_count = 0
+        self._hotlist_total_count = 0
+        self._search_topic_total = 0
+        self._search_topic_failed = 0
+        self._search_total_count = 0
+        self._search_matched_count = 0
+        self._search_new_count = 0
 
         # 初始化存储管理器（使用 AppContext）
         self._init_storage_manager()
@@ -464,6 +318,7 @@ class NewsAnalyzer:
         current_results: Optional[Dict] = None,
         schedule: ResolvedSchedule = None,
         standalone_data: Optional[Dict] = None,
+        search_items: Optional[List[Dict]] = None,
     ) -> Optional[AIAnalysisResult]:
         """执行 AI 分析"""
         analysis_config = self.ctx.config.get("AI_ANALYSIS", {})
@@ -540,14 +395,24 @@ class NewsAnalyzer:
             else:
                 ai_report_type = report_type
 
+            # 独立 AI 模式（ai_mode != 推送 mode）下，rss_items/standalone_data/search_items 仍是推送 mode 的数据，
+            # 与 ai_mode 的热榜 ai_stats 不同源。为避免时间窗错配的数据误导分析，独立模式下不向 AI
+            # 传入 RSS/独立展示区/联网搜索，使其专注于 ai_mode 的热榜分析（同 mode 时正常传入）。
+            ai_rss_stats = rss_items if ai_mode == mode else None
+            ai_standalone = standalone_data if ai_mode == mode else None
+            ai_search_stats = search_items if ai_mode == mode else None
+            if ai_mode != mode and (rss_items or standalone_data or search_items):
+                print(f"[AI] 独立分析模式（{ai_mode}）：RSS/独立展示区/联网搜索与推送模式（{mode}）不同源，本次分析仅聚焦热榜")
+
             result = analyzer.analyze(
                 stats=ai_stats,
-                rss_stats=rss_items,
+                rss_stats=ai_rss_stats,
+                search_stats=ai_search_stats,
                 report_mode=ai_mode,
                 report_type=ai_report_type,
                 platforms=platforms,
                 keywords=keywords,
-                standalone_data=standalone_data,
+                standalone_data=ai_standalone,
             )
 
             # 设置 AI 分析使用的模式
@@ -655,9 +520,9 @@ class NewsAnalyzer:
 
         纯数据准备方法，不检查 display.regions.standalone 开关。
         各消费者自行决定是否使用：
-        - AI 分析：由 ai.include_standalone 控制
-        - 通知推送：由 display.regions.standalone 控制（在 dispatcher 层门控）
-        - HTML 报告：始终包含（如果有数据）
+        - AI 分析：由 ai.include_standalone 控制（在 _run_ai_analysis 层门控）
+        - HTML 报告 / 邮件：由 display.regions.standalone 控制（在 HTML 生成前过滤）
+        - Webhook 推送：由 display.regions.standalone 控制（在 dispatcher 层门控）
 
         Args:
             results: 原始爬取结果 {platform_id: {title: title_data}}
@@ -807,14 +672,16 @@ class NewsAnalyzer:
         quiet: bool = False,
         rss_items: Optional[List[Dict]] = None,
         rss_new_items: Optional[List[Dict]] = None,
+        search_items: Optional[List[Dict]] = None,
+        search_new_items: Optional[List[Dict]] = None,
         standalone_data: Optional[Dict] = None,
         schedule: ResolvedSchedule = None,
         rss_new_urls: Optional[set] = None,
-    ) -> Tuple[List[Dict], Optional[str], Optional[AIAnalysisResult], Optional[List[Dict]]]:
+    ) -> Tuple[List[Dict], Optional[str], Optional[AIAnalysisResult], Optional[List[Dict]], Optional[Dict], Optional[List[Dict]], Optional[List[Dict]], Optional[List[Dict]]]:
         """统一的分析流水线：数据处理 → 统计计算（关键词/AI筛选）→ AI分析 → HTML生成"""
 
         # 根据筛选策略选择数据处理方式
-        if self.filter_method == "ai":
+        if self.filter_method == "ai" and (data_source or rss_items):
             # === AI 筛选策略 ===
             print("[筛选] 使用 AI 智能筛选策略")
             ai_filter_result = self.ctx.run_ai_filter(interests_file=self.interests_file)
@@ -822,15 +689,16 @@ class NewsAnalyzer:
             if ai_filter_result and ai_filter_result.success:
                 print(f"[筛选] AI 筛选完成: {ai_filter_result.total_matched} 条匹配, {len(ai_filter_result.tags)} 个标签")
                 # 转换为与关键词匹配相同的数据结构
-                stats, ai_rss_stats = self.ctx.convert_ai_filter_to_report_data(
+                stats, ai_rss_stats, ai_rss_new_stats = self.ctx.convert_ai_filter_to_report_data(
                     ai_filter_result, mode=mode,
                     new_titles=new_titles, rss_new_urls=rss_new_urls,
                 )
                 total_titles = sum(len(titles) for titles in data_source.values())
 
-                # AI 筛选的 RSS 结果替换关键词匹配的 RSS 结果
-                if ai_rss_stats:
-                    rss_items = ai_rss_stats
+                # AI 筛选成功：无条件用 AI 结果替换 RSS 主区与新增区（与热榜 stats 一致，
+                # 不因 AI 命中为空而回退到关键词结果）
+                rss_items = ai_rss_stats
+                rss_new_items = ai_rss_new_stats
             else:
                 # AI 筛选失败，回退到关键词匹配
                 error_msg = ai_filter_result.error if ai_filter_result else "未知错误"
@@ -840,13 +708,17 @@ class NewsAnalyzer:
                     id_to_name, title_info, new_titles,
                     mode=mode, global_filters=global_filters, quiet=quiet,
                 )
-        else:
+        elif data_source:
             # === 关键词匹配策略（默认）===
             stats, total_titles = self.ctx.count_frequency(
                 data_source, word_groups, filter_words,
                 id_to_name, title_info, new_titles,
                 mode=mode, global_filters=global_filters, quiet=quiet,
             )
+        else:
+            stats, total_titles = [], 0
+
+        self._hotlist_total_count = total_titles
 
         # 如果是 platform 模式，转换数据结构
         if self.ctx.display_mode == "platform" and stats:
@@ -856,37 +728,69 @@ class NewsAnalyzer:
                 self.ctx.rank_threshold,
             )
 
-        # AI 分析（如果启用，用于 HTML 报告）
+        # AI 分析（如果启用，用于 HTML 报告；支持纯 RSS/纯联网搜索模式）
         ai_result = None
         ai_config = self.ctx.config.get("AI_ANALYSIS", {})
-        if ai_config.get("ENABLED", False) and stats:
+        has_ai_input = bool(
+            stats
+            or (ai_config.get("INCLUDE_RSS", True) and rss_items)
+            or (ai_config.get("INCLUDE_WEB_SEARCH", True) and search_items)
+            or (ai_config.get("INCLUDE_STANDALONE", False) and standalone_data)
+        )
+        if ai_config.get("ENABLED", False) and has_ai_input:
             # 获取模式策略来确定报告类型
             mode_strategy = self._get_mode_strategy()
             report_type = mode_strategy["report_type"]
             ai_result = self._run_ai_analysis(
                 stats, rss_items, mode, report_type, id_to_name,
                 current_results=data_source, schedule=schedule,
-                standalone_data=standalone_data
+                standalone_data=standalone_data,
+                search_items=search_items,
             )
 
-        # 翻译 RSS 内容（如果启用）— 在 HTML 生成前执行，确保网页版也能展示翻译内容
-        # 注意：仅翻译 rss_items 和 rss_new_items，不翻译 standalone_data（通知前会重新生成）
-        # 热榜翻译在推送时由 dispatch_all 处理 report_data
+        # 翻译 RSS、独立展示区与联网搜索内容（如果启用）— 在 HTML 生成前执行，确保网页版也能展示翻译内容
         trans_config = self.ctx.config.get("AI_TRANSLATION", {})
+        translate_report_func = None  # 供 HTML 翻译热榜 report_data（在过滤之后翻译）
         if trans_config.get("ENABLED", False):
             dispatcher = self.ctx.create_notification_dispatcher()
             display_regions = self.ctx.config.get("DISPLAY", {}).get("REGIONS", {})
-            _, rss_items, rss_new_items, _ = \
+            _, rss_items, rss_new_items, standalone_data = \
                 dispatcher.translate_content(
                     report_data={"stats": [], "new_titles": []},
                     rss_items=rss_items,
                     rss_new_items=rss_new_items,
+                    standalone_data=standalone_data,
                     display_regions=display_regions,
                 )
+            if search_items or search_new_items:
+                search_items, search_new_items = dispatcher.translate_search_items(
+                    search_items=search_items,
+                    search_new_items=search_new_items,
+                    display_regions=display_regions,
+                )
+
+            # 热榜 report_data 翻译回调：HTML 在 prepare_report_data 过滤之后调用，
+            # 仅翻译热榜（skip_rss/skip_standalone 跳过已在上游翻译的 RSS/独立区），网页版热榜展示译文
+            def translate_report_func(rd, _d=dispatcher, _r=display_regions):
+                translated_rd, _, _, _ = _d.translate_content(
+                    report_data=rd, display_regions=_r,
+                    skip_rss=True, skip_standalone=True,
+                )
+                return translated_rd
+
+        # 计算 RSS / 联网搜索匹配条数（供 HTML 和推送共用）
+        self._rss_matched_count = sum(stat.get("count", 0) for stat in rss_items) if rss_items else 0
+        self._search_matched_count = sum(stat.get("count", 0) for stat in search_items) if search_items else 0
+        self._search_new_count = sum(stat.get("count", 0) for stat in search_new_items) if search_new_items else 0
 
         # HTML生成（如果启用）— 使用翻译后的数据
         html_file = None
         if self.ctx.config["STORAGE"]["FORMATS"]["HTML"]:
+            display_regions = self.ctx.config.get("DISPLAY", {}).get("REGIONS", {})
+            html_standalone = standalone_data if display_regions.get("STANDALONE", False) else None
+            html_ai = ai_result if display_regions.get("AI_ANALYSIS", True) else None
+            html_search = search_items if display_regions.get("WEB_SEARCH", True) else None
+            html_search_new = search_new_items if (display_regions.get("WEB_SEARCH", True) and display_regions.get("NEW_ITEMS", True)) else None
             html_file = self.ctx.generate_html(
                 stats,
                 total_titles,
@@ -897,12 +801,28 @@ class NewsAnalyzer:
                 update_info=self.update_info if self.ctx.config["SHOW_VERSION_UPDATE"] else None,
                 rss_items=rss_items,
                 rss_new_items=rss_new_items,
-                ai_analysis=ai_result,
-                standalone_data=standalone_data,
+                search_items=html_search,
+                search_new_items=html_search_new,
+                ai_analysis=html_ai,
+                standalone_data=html_standalone,
                 frequency_file=self.frequency_file,
+                report_metadata={
+                    "hotlist_total": total_titles,
+                    "platform_total": len(self.ctx.platform_ids) if self.ctx.config["ENABLE_CRAWLER"] else 0,
+                    "rss_matched_count": self._rss_matched_count,
+                    "rss_total_count": self._rss_total_count,
+                    "rss_source_total": self._rss_source_total,
+                    "rss_source_failed": self._rss_source_failed,
+                    "search_matched_count": self._search_matched_count,
+                    "search_total_count": self._search_total_count,
+                    "search_topic_total": self._search_topic_total,
+                    "search_topic_failed": self._search_topic_failed,
+                    "search_new_count": self._search_new_count,
+                },
+                translate_report_func=translate_report_func,
             )
 
-        return stats, html_file, ai_result, rss_items
+        return stats, html_file, ai_result, rss_items, standalone_data, rss_new_items, search_items, search_new_items
 
     def _send_notification_if_needed(
         self,
@@ -915,23 +835,27 @@ class NewsAnalyzer:
         html_file_path: Optional[str] = None,
         rss_items: Optional[List[Dict]] = None,
         rss_new_items: Optional[List[Dict]] = None,
+        search_items: Optional[List[Dict]] = None,
+        search_new_items: Optional[List[Dict]] = None,
         standalone_data: Optional[Dict] = None,
         ai_result: Optional[AIAnalysisResult] = None,
         current_results: Optional[Dict] = None,
         schedule: ResolvedSchedule = None,
     ) -> bool:
-        """统一的通知发送逻辑，包含所有判断条件，支持热榜+RSS合并推送+AI分析+独立展示区"""
+        """统一的通知发送逻辑，包含所有判断条件，支持热榜+RSS+联网搜索合并推送+AI分析+独立展示区"""
         has_notification = self._has_notification_configured()
         cfg = self.ctx.config
 
-        # 检查是否有有效内容（热榜或RSS）
+        # 检查是否有有效内容（热榜、RSS 或联网搜索）
         has_news_content = self._has_valid_content(stats, new_titles)
         has_rss_content = bool(rss_items and len(rss_items) > 0)
-        has_any_content = has_news_content or has_rss_content
+        has_search_content = bool(search_items and len(search_items) > 0)
+        has_any_content = has_news_content or has_rss_content or has_search_content
 
-        # 计算热榜匹配条数
+        # 计算各数据源匹配条数
         news_count = sum(len(stat.get("titles", [])) for stat in stats) if stats else 0
         rss_count = sum(stat.get("count", 0) for stat in rss_items) if rss_items else 0
+        search_count = sum(stat.get("count", 0) for stat in search_items) if search_items else 0
 
         if (
             cfg["ENABLE_NOTIFICATION"]
@@ -944,7 +868,9 @@ class NewsAnalyzer:
                 content_parts.append(f"热榜 {news_count} 条")
             if rss_count > 0:
                 content_parts.append(f"RSS {rss_count} 条")
-            total_count = news_count + rss_count
+            if search_count > 0:
+                content_parts.append(f"联网搜索 {search_count} 条")
+            total_count = news_count + rss_count + search_count
             print(f"[推送] 准备发送：{' + '.join(content_parts)}，合计 {total_count} 条")
 
             # 调度系统决策
@@ -967,17 +893,32 @@ class NewsAnalyzer:
                 if ai_config.get("ENABLED", False):
                     ai_result = self._run_ai_analysis(
                         stats, rss_items, mode, report_type, id_to_name,
-                        current_results=current_results, schedule=schedule
+                        current_results=current_results, schedule=schedule,
+                        standalone_data=standalone_data,
+                        search_items=search_items,
                     )
 
             # 准备报告数据
             report_data = self.ctx.prepare_report(stats, failed_ids, new_titles, id_to_name, mode, frequency_file=self.frequency_file)
 
+            # 注入元数据（用于推送头部展示）
+            report_data["hotlist_total"] = self._hotlist_total_count
+            report_data["platform_total"] = len(self.ctx.platform_ids) if self.ctx.config["ENABLE_CRAWLER"] else 0
+            report_data["rss_matched_count"] = self._rss_matched_count
+            report_data["rss_total_count"] = self._rss_total_count
+            report_data["rss_source_total"] = self._rss_source_total
+            report_data["rss_source_failed"] = self._rss_source_failed
+            report_data["search_matched_count"] = self._search_matched_count
+            report_data["search_total_count"] = self._search_total_count
+            report_data["search_topic_total"] = self._search_topic_total
+            report_data["search_topic_failed"] = self._search_topic_failed
+            report_data["search_new_count"] = self._search_new_count
+
             # 是否发送版本更新信息
             update_info_to_send = self.update_info if cfg["SHOW_VERSION_UPDATE"] else None
 
             # 使用 NotificationDispatcher 发送到所有渠道
-            # RSS/独立展示区数据已在分析流水线中翻译过，跳过重复翻译（仅翻译热榜 report_data）
+            # RSS/独立展示区/联网搜索数据已在分析流水线中翻译过，跳过重复翻译（仅翻译热榜 report_data）
             dispatcher = self.ctx.create_notification_dispatcher()
             results = dispatcher.dispatch_all(
                 report_data=report_data,
@@ -988,6 +929,8 @@ class NewsAnalyzer:
                 html_file_path=html_file_path,
                 rss_items=rss_items,
                 rss_new_items=rss_new_items,
+                search_items=search_items,
+                search_new_items=search_new_items,
                 ai_analysis=ai_result,
                 standalone_data=standalone_data,
                 skip_translation=True,
@@ -1017,13 +960,13 @@ class NewsAnalyzer:
         ):
             mode_strategy = self._get_mode_strategy()
             if self.report_mode == "incremental":
-                if not has_rss_content:
-                    print("跳过通知：增量模式下未检测到匹配的新闻和RSS")
+                if not has_rss_content and not has_search_content:
+                    print("跳过通知：增量模式下未检测到匹配的新闻、RSS 或联网搜索结果")
                 else:
                     print("跳过通知：增量模式下新闻未匹配到关键词")
             else:
                 print(
-                    f"跳过通知：{mode_strategy['mode_name']}下未检测到匹配的新闻"
+                    f"跳过通知：{mode_strategy['mode_name']}下未检测到匹配的新闻、RSS 或联网搜索结果"
                 )
 
         return False
@@ -1033,8 +976,13 @@ class NewsAnalyzer:
         now = self.ctx.get_time()
         print(f"当前北京时间: {now.strftime('%Y-%m-%d %H:%M:%S')}")
 
-        if not self.ctx.config["ENABLE_CRAWLER"]:
-            print("爬虫功能已禁用（ENABLE_CRAWLER=False），程序退出")
+        has_any_source = (
+            self.ctx.config["ENABLE_CRAWLER"]
+            or self.ctx.rss_enabled
+            or self.ctx.web_search_enabled
+        )
+        if not has_any_source:
+            print("热榜、RSS 和联网搜索数据源均已禁用，程序退出")
             return False
 
         has_notification = self._has_notification_configured()
@@ -1052,12 +1000,19 @@ class NewsAnalyzer:
 
     def _crawl_data(self) -> Tuple[Dict, Dict, List]:
         """执行数据爬取"""
+        if not self.ctx.config["ENABLE_CRAWLER"]:
+            print("[热榜] 热榜抓取已禁用，跳过热榜爬取")
+            return {}, {}, []
         ids = []
+        domain_rules = {}
         for platform in self.ctx.platforms:
             if "name" in platform:
                 ids.append((platform["id"], platform["name"]))
             else:
                 ids.append(platform["id"])
+            expected_domain = platform.get("expected_domain", "")
+            if expected_domain:
+                domain_rules[platform["id"]] = expected_domain
 
         print(
             f"配置的监控平台: {[p.get('name', p['id']) for p in self.ctx.platforms]}"
@@ -1066,7 +1021,7 @@ class NewsAnalyzer:
         Path("output").mkdir(parents=True, exist_ok=True)
 
         results, id_to_name, failed_ids = self.data_fetcher.crawl_websites(
-            ids, self.request_interval
+            ids, self.request_interval, domain_rules=domain_rules
         )
 
         # 转换为 NewsData 格式并保存到存储后端
@@ -1168,6 +1123,9 @@ class NewsAnalyzer:
             # 抓取数据
             rss_data = fetcher.fetch_all()
 
+            self._rss_source_total = len(feeds)
+            self._rss_source_failed = len(rss_data.failed_ids)
+
             # 保存到存储后端
             if self.storage_manager.save_rss_data(rss_data):
                 print(f"[RSS] 数据已保存到存储后端")
@@ -1240,6 +1198,9 @@ class NewsAnalyzer:
             if all_data:
                 raw_rss_items = self._convert_rss_items_to_list(all_data.items, all_data.id_to_name)
 
+        # 统计本模式的新鲜度过滤后条目数，不依赖展示开关或关键词匹配结果
+        self._rss_total_count = len(raw_rss_items or [])
+
         # 如果 RSS 展示未启用，跳过关键词分析，只返回原始条目用于独立展示区
         if not rss_display_enabled:
             return None, None, raw_rss_items, rss_new_urls
@@ -1261,7 +1222,7 @@ class NewsAnalyzer:
                 print("[RSS] 增量模式：没有新增 RSS 条目")
                 return None, None, raw_rss_items, rss_new_urls
 
-            rss_stats, total = count_rss_frequency(
+            rss_stats, _ = count_rss_frequency(
                 rss_items=new_items_list,
                 word_groups=word_groups,
                 filter_words=filter_words,
@@ -1285,7 +1246,7 @@ class NewsAnalyzer:
                 print("[RSS] 当前榜单模式：没有 RSS 数据")
                 return None, None, None, rss_new_urls
 
-            rss_stats, total = count_rss_frequency(
+            rss_stats, _ = count_rss_frequency(
                 rss_items=raw_rss_items,
                 word_groups=word_groups,
                 filter_words=filter_words,
@@ -1324,7 +1285,7 @@ class NewsAnalyzer:
                 print("[RSS] 当日汇总模式：没有 RSS 数据")
                 return None, None, None, rss_new_urls
 
-            rss_stats, total = count_rss_frequency(
+            rss_stats, _ = count_rss_frequency(
                 rss_items=raw_rss_items,
                 word_groups=word_groups,
                 filter_words=filter_words,
@@ -1484,22 +1445,264 @@ class NewsAnalyzer:
             print(f"[RSS] 生成 HTML 报告失败: {e}")
             return None
 
+    def _crawl_web_search_data(
+        self, schedule: Optional[ResolvedSchedule] = None
+    ) -> Tuple[Optional[List[Dict]], Optional[List[Dict]]]:
+        """
+        执行联网搜索数据采集与按模式整理
+
+        Returns:
+            (search_items, search_new_items) 元组，格式为按搜索主题分组的统计列表；
+            如果未启用或无结果返回 (None, None)
+        """
+        if not self.ctx.web_search_enabled:
+            return None, None
+
+        ws_config = self.ctx.web_search_config
+        dedup_days = ws_config.get("DEDUP_DAYS", 7)
+        today_str = self.ctx.format_date()
+
+        # 调度系统判断：决定本次是否发起新的联网搜索请求
+        should_fetch_now = True
+        if schedule is not None:
+            effective_search = schedule.search if schedule.search is not None else schedule.collect
+            if not effective_search:
+                print("[联网搜索] 调度器: 当前时间段不发起新的联网搜索，将读取当天已有记录")
+                should_fetch_now = False
+            elif schedule.once_search and schedule.period_key:
+                scheduler = self.ctx.create_scheduler()
+                if scheduler.already_executed(schedule.period_key, "search", today_str):
+                    print(
+                        f"[联网搜索] 调度器: 时间段 {schedule.period_name or schedule.period_key} "
+                        "今天已搜索过，跳过重复请求"
+                    )
+                    should_fetch_now = False
+                else:
+                    print(
+                        f"[联网搜索] 调度器: 时间段 {schedule.period_name or schedule.period_key} "
+                        "今天首次执行联网搜索"
+                    )
+
+        if not should_fetch_now:
+            # 不发起新请求时，在 daily/current 模式下尝试读取当天已存结果用于汇总报告
+            if self.report_mode == "incremental":
+                return None, None
+            cached_data = (
+                self.storage_manager.get_latest_search_data(today_str)
+                if self.report_mode == "current"
+                else self.storage_manager.get_search_data(today_str)
+            )
+            if not cached_data:
+                return None, None
+            self._search_topic_total = len(cached_data.items)
+            self._search_topic_failed = len(cached_data.failed_ids)
+            return self._process_web_search_data_by_mode(cached_data, new_items_dict=None)
+
+        try:
+            from trendradar.crawler.search import load_search_queries, WebSearchFetcher
+
+            queries_file = (
+                (schedule.search_file if schedule and schedule.search_file else None)
+                or self.search_file
+                or ws_config.get("QUERIES_FILE")
+                or None
+            )
+            topics, global_exclude_words, global_exclude_sites = load_search_queries(queries_file)
+            if not topics:
+                print("[联网搜索] 未在搜索任务文件中找到有效搜索主题")
+                return None, None
+
+            # 合并代理配置
+            fetcher_ws_config = dict(ws_config)
+            if not fetcher_ws_config.get("PROXY_URL") and self.proxy_url:
+                fetcher_ws_config["PROXY_URL"] = self.proxy_url
+
+            fetcher = WebSearchFetcher(
+                web_search_config=fetcher_ws_config,
+                topics=topics,
+                global_exclude_words=global_exclude_words,
+                global_exclude_sites=global_exclude_sites,
+                ai_config=self.ctx.config.get("AI", {}),
+                storage_manager=self.storage_manager,
+                timezone=self.ctx.timezone,
+            )
+
+            search_data = fetcher.fetch_all()
+            self._search_topic_total = len(topics)
+            self._search_topic_failed = len(search_data.failed_ids)
+
+            # 在保存前先基于历史库检测新增（支持跨天去重）
+            new_items_dict = self.storage_manager.detect_new_search_items(
+                search_data, dedup_days=dedup_days
+            )
+
+            if self.storage_manager.save_search_data(search_data):
+                print("[联网搜索] 数据已保存到存储后端")
+
+                # 记录时间段内已完成一次联网搜索
+                if (
+                    schedule
+                    and schedule.once_search
+                    and schedule.period_key
+                    and len(search_data.failed_ids) < len(topics)
+                ):
+                    scheduler = self.ctx.create_scheduler()
+                    scheduler.record_execution(schedule.period_key, "search", today_str)
+
+                return self._process_web_search_data_by_mode(
+                    search_data, new_items_dict=new_items_dict, topics_order=[t.id for t in topics]
+                )
+            else:
+                print("[联网搜索] 数据保存失败")
+                return None, None
+
+        except FileNotFoundError as e:
+            print(f"[联网搜索] 搜索任务文件不存在: {e}")
+            return None, None
+        except Exception as e:
+            print(f"[联网搜索] 抓取失败: {e}")
+            if self.ctx.config.get("DEBUG", False):
+                import traceback
+                traceback.print_exc()
+            return None, None
+
+    def _process_web_search_data_by_mode(
+        self,
+        search_data,
+        new_items_dict: Optional[Dict] = None,
+        topics_order: Optional[List[str]] = None,
+    ) -> Tuple[Optional[List[Dict]], Optional[List[Dict]]]:
+        """按当前报告模式整理联网搜索结果为统一展示结构"""
+        search_display_enabled = (
+            self.ctx.config.get("DISPLAY", {}).get("REGIONS", {}).get("WEB_SEARCH", True)
+        )
+        ws_config = self.ctx.web_search_config
+        global_max = ws_config.get("MAX_ITEMS_PER_TOPIC", 8)
+
+        # 构建新增 URL 集合（按 topic_id）
+        new_url_map: Dict[str, set] = {}
+        if new_items_dict:
+            for tid, items in new_items_dict.items():
+                new_url_map[tid] = {it.url for it in items if it.url}
+
+        # 根据报告模式确定主数据集合
+        if self.report_mode == "incremental":
+            if not new_items_dict:
+                print("[联网搜索] 增量模式：本次没有新的搜索结果")
+                self._search_total_count = 0
+                return None, None
+            base_items_dict = new_items_dict
+            id_to_name = search_data.id_to_name
+            id_to_query = search_data.id_to_query
+            id_to_provider = search_data.id_to_provider
+        elif self.report_mode == "current":
+            latest_data = self.storage_manager.get_latest_search_data(search_data.date) or search_data
+            base_items_dict = latest_data.items
+            id_to_name = {**latest_data.id_to_name, **search_data.id_to_name}
+            id_to_query = {**latest_data.id_to_query, **search_data.id_to_query}
+            id_to_provider = {**latest_data.id_to_provider, **search_data.id_to_provider}
+        else:  # daily
+            all_data = self.storage_manager.get_search_data(search_data.date) or search_data
+            base_items_dict = all_data.items
+            id_to_name = {**all_data.id_to_name, **search_data.id_to_name}
+            id_to_query = {**all_data.id_to_query, **search_data.id_to_query}
+            id_to_provider = {**all_data.id_to_provider, **search_data.id_to_provider}
+
+        self._search_total_count = sum(len(v) for v in base_items_dict.values())
+
+        if not search_display_enabled:
+            return None, None
+
+        def _format_groups(items_map: Dict, mark_all_new: bool = False) -> List[Dict]:
+            ordered_ids = []
+            if topics_order:
+                for tid in topics_order:
+                    if tid in items_map:
+                        ordered_ids.append(tid)
+            for tid in items_map.keys():
+                if tid not in ordered_ids:
+                    ordered_ids.append(tid)
+
+            groups: List[Dict] = []
+            for tid in ordered_ids:
+                raw_list = items_map.get(tid, [])
+                if not raw_list:
+                    continue
+                # 按质量分和发布时间排序
+                sorted_list = sorted(
+                    raw_list,
+                    key=lambda x: (x.score, x.published_at or ""),
+                    reverse=True,
+                )
+                if global_max > 0 and self.report_mode == "daily":
+                    # daily 模式合并全天多批结果时，也避免单个主题无限膨胀
+                    sorted_list = sorted_list[:max(global_max, len(search_data.items.get(tid, [])))]
+
+                titles = []
+                topic_new_urls = new_url_map.get(tid, set())
+                for it in sorted_list:
+                    time_display = ""
+                    if it.published_at:
+                        time_display = format_iso_time_friendly(
+                            it.published_at, self.ctx.timezone, include_date=True
+                        )
+                    titles.append({
+                        "title": it.title,
+                        "url": it.url,
+                        "source_name": it.site_name or it.provider,
+                        "site_icon": it.site_icon,
+                        "time_display": time_display,
+                        "published_at": it.published_at,
+                        "snippet": it.snippet,
+                        "summary": it.summary,
+                        "content": it.content,
+                        "score": it.score,
+                        "raw_score": it.raw_score,
+                        "authority": it.authority,
+                        "provider": it.provider,
+                        "is_new": True if mark_all_new else (it.url in topic_new_urls),
+                    })
+
+                if titles:
+                    groups.append({
+                        "topic_id": tid,
+                        "word": id_to_name.get(tid, tid),
+                        "query": id_to_query.get(tid, ""),
+                        "provider": id_to_provider.get(tid, ws_config.get("PROVIDER", "deepseek")),
+                        "count": len(titles),
+                        "titles": titles,
+                    })
+            return groups
+
+        search_stats = _format_groups(
+            base_items_dict, mark_all_new=(self.report_mode == "incremental")
+        )
+        search_new_stats = None
+        if self.report_mode != "incremental" and new_items_dict:
+            search_new_stats = _format_groups(new_items_dict, mark_all_new=True) or None
+
+        return (search_stats or None), search_new_stats
+
     def _execute_mode_strategy(
         self, mode_strategy: Dict, results: Dict, id_to_name: Dict, failed_ids: List,
         rss_items: Optional[List[Dict]] = None,
         rss_new_items: Optional[List[Dict]] = None,
         raw_rss_items: Optional[List[Dict]] = None,
         rss_new_urls: Optional[set] = None,
+        search_items: Optional[List[Dict]] = None,
+        search_new_items: Optional[List[Dict]] = None,
+        schedule: Optional[ResolvedSchedule] = None,
     ) -> Optional[str]:
-        """执行模式特定逻辑，支持热榜+RSS合并推送
+        """执行模式特定逻辑，支持热榜+RSS+联网搜索合并推送
 
         简化后的逻辑：
         - 每次运行都生成 HTML 报告（时间戳快照 + latest/{mode}.html + index.html）
         - 根据模式发送通知
         """
-        # 调度系统
-        scheduler = self.ctx.create_scheduler()
-        schedule = scheduler.resolve()
+        # 调度系统（如外部已解析则复用，避免重复打印调度日志）
+        if schedule is None:
+            scheduler = self.ctx.create_scheduler()
+            schedule = scheduler.resolve()
 
         # 使用 schedule 决定的 report_mode 覆盖全局配置
         effective_mode = schedule.report_mode
@@ -1519,25 +1722,34 @@ class NewsAnalyzer:
         # 使用 schedule 决定的 AI 筛选兴趣文件覆盖默认值
         self.interests_file = schedule.interests_file
 
-        # 如果调度器说不采集，则直接跳过
-        if not schedule.collect:
+        # 使用 schedule 决定的联网搜索任务文件覆盖默认值
+        self.search_file = schedule.search_file
+
+        # 如果调度器说既不采集也不搜索，则直接跳过
+        if not schedule.collect and schedule.search is not True:
             print("[调度] 当前时间段不执行数据采集，跳过分析流水线")
             return None
         # 获取当前监控平台ID列表
-        current_platform_ids = self.ctx.platform_ids
+        current_platform_ids = self.ctx.platform_ids if self.ctx.config["ENABLE_CRAWLER"] else []
 
-        new_titles = self.ctx.detect_new_titles(current_platform_ids)
+        new_titles = self.ctx.detect_new_titles(current_platform_ids) if current_platform_ids else {}
         time_info = self.ctx.format_time()
-        word_groups, filter_words, global_filters = self.ctx.load_frequency_words(self.frequency_file)
+        try:
+            word_groups, filter_words, global_filters = self.ctx.load_frequency_words(self.frequency_file)
+        except FileNotFoundError:
+            if current_platform_ids:
+                raise
+            word_groups, filter_words, global_filters = [], [], []
 
         html_file = None
         stats = []
         ai_result = None
         title_info = None
+        standalone_data = None
 
         # current 模式需要使用完整的历史数据
         if self.report_mode == "current":
-            analysis_data = self._load_analysis_data()
+            analysis_data = self._load_analysis_data() if current_platform_ids else None
             if analysis_data:
                 (
                     all_results,
@@ -1558,7 +1770,7 @@ class NewsAnalyzer:
                     all_results, historical_id_to_name, historical_title_info, raw_rss_items
                 )
 
-                stats, html_file, ai_result, rss_items = self._run_analysis_pipeline(
+                stats, html_file, ai_result, rss_items, standalone_data, rss_new_items, search_items, search_new_items = self._run_analysis_pipeline(
                     all_results,
                     self.report_mode,
                     historical_title_info,
@@ -1570,6 +1782,8 @@ class NewsAnalyzer:
                     global_filters=global_filters,
                     rss_items=rss_items,
                     rss_new_items=rss_new_items,
+                    search_items=search_items,
+                    search_new_items=search_new_items,
                     standalone_data=standalone_data,
                     schedule=schedule,
                     rss_new_urls=rss_new_urls,
@@ -1580,12 +1794,34 @@ class NewsAnalyzer:
                 id_to_name = combined_id_to_name
                 title_info = historical_title_info
                 results = all_results
-            else:
+            elif current_platform_ids and results:
                 print("❌ 严重错误：无法读取刚保存的数据文件")
                 raise RuntimeError("数据一致性检查失败：保存后立即读取失败")
+            else:
+                # 仅启用了 RSS / 联网搜索，无热榜数据
+                title_info = {}
+                standalone_data = self._prepare_standalone_data({}, {}, {}, raw_rss_items)
+                stats, html_file, ai_result, rss_items, standalone_data, rss_new_items, search_items, search_new_items = self._run_analysis_pipeline(
+                    {},
+                    self.report_mode,
+                    title_info,
+                    {},
+                    word_groups,
+                    filter_words,
+                    {},
+                    failed_ids=failed_ids,
+                    global_filters=global_filters,
+                    rss_items=rss_items,
+                    rss_new_items=rss_new_items,
+                    search_items=search_items,
+                    search_new_items=search_new_items,
+                    standalone_data=standalone_data,
+                    schedule=schedule,
+                    rss_new_urls=rss_new_urls,
+                )
         elif self.report_mode == "daily":
             # daily 模式：使用全天累计数据
-            analysis_data = self._load_analysis_data()
+            analysis_data = self._load_analysis_data() if current_platform_ids else None
             if analysis_data:
                 (
                     all_results,
@@ -1602,7 +1838,7 @@ class NewsAnalyzer:
                     all_results, historical_id_to_name, historical_title_info, raw_rss_items
                 )
 
-                stats, html_file, ai_result, rss_items = self._run_analysis_pipeline(
+                stats, html_file, ai_result, rss_items, standalone_data, rss_new_items, search_items, search_new_items = self._run_analysis_pipeline(
                     all_results,
                     self.report_mode,
                     historical_title_info,
@@ -1614,6 +1850,8 @@ class NewsAnalyzer:
                     global_filters=global_filters,
                     rss_items=rss_items,
                     rss_new_items=rss_new_items,
+                    search_items=search_items,
+                    search_new_items=search_new_items,
                     standalone_data=standalone_data,
                     schedule=schedule,
                     rss_new_urls=rss_new_urls,
@@ -1630,7 +1868,7 @@ class NewsAnalyzer:
                 standalone_data = self._prepare_standalone_data(
                     results, id_to_name, title_info, raw_rss_items
                 )
-                stats, html_file, ai_result, rss_items = self._run_analysis_pipeline(
+                stats, html_file, ai_result, rss_items, standalone_data, rss_new_items, search_items, search_new_items = self._run_analysis_pipeline(
                     results,
                     self.report_mode,
                     title_info,
@@ -1642,6 +1880,8 @@ class NewsAnalyzer:
                     global_filters=global_filters,
                     rss_items=rss_items,
                     rss_new_items=rss_new_items,
+                    search_items=search_items,
+                    search_new_items=search_new_items,
                     standalone_data=standalone_data,
                     schedule=schedule,
                     rss_new_urls=rss_new_urls,
@@ -1652,7 +1892,7 @@ class NewsAnalyzer:
             standalone_data = self._prepare_standalone_data(
                 results, id_to_name, title_info, raw_rss_items
             )
-            stats, html_file, ai_result, rss_items = self._run_analysis_pipeline(
+            stats, html_file, ai_result, rss_items, standalone_data, rss_new_items, search_items, search_new_items = self._run_analysis_pipeline(
                 results,
                 self.report_mode,
                 title_info,
@@ -1664,6 +1904,8 @@ class NewsAnalyzer:
                 global_filters=global_filters,
                 rss_items=rss_items,
                 rss_new_items=rss_new_items,
+                search_items=search_items,
+                search_new_items=search_new_items,
                 standalone_data=standalone_data,
                 schedule=schedule,
                 rss_new_urls=rss_new_urls,
@@ -1675,9 +1917,7 @@ class NewsAnalyzer:
 
         # 发送通知
         if mode_strategy["should_send_notification"]:
-            standalone_data = self._prepare_standalone_data(
-                results, id_to_name, title_info, raw_rss_items
-            )
+            # standalone_data/rss/search 已在分析流水线中翻译，直接复用
             self._send_notification_if_needed(
                 stats,
                 mode_strategy["report_type"],
@@ -1688,6 +1928,8 @@ class NewsAnalyzer:
                 html_file_path=html_file,
                 rss_items=rss_items,
                 rss_new_items=rss_new_items,
+                search_items=search_items,
+                search_new_items=search_new_items,
                 standalone_data=standalone_data,
                 ai_result=ai_result,
                 current_results=results,
@@ -1710,19 +1952,44 @@ class NewsAnalyzer:
             if not self._initialize_and_check_config():
                 return
 
+            # 提前解析调度状态，使报告模式和搜索调度开关在采集阶段即可生效
+            scheduler = self.ctx.create_scheduler()
+            schedule = scheduler.resolve()
+            if schedule.report_mode != self.report_mode:
+                print(f"[调度] 报告模式覆盖: {self.report_mode} -> {schedule.report_mode}")
+                self.report_mode = schedule.report_mode
+            self.frequency_file = schedule.frequency_file
+            self.search_file = schedule.search_file
+
             mode_strategy = self._get_mode_strategy()
 
-            # 抓取热榜数据
-            results, id_to_name, failed_ids = self._crawl_data()
+            # 如果调度器规定既不采集也不搜索，直接退出
+            if not schedule.collect and schedule.search is not True:
+                print("[调度] 当前时间段不执行数据采集与联网搜索，跳过本轮运行")
+                return
 
-            # 抓取 RSS 数据（如果启用），返回统计条目、新增条目和原始条目
-            rss_items, rss_new_items, raw_rss_items, rss_new_urls = self._crawl_rss_data()
+            # 1. 抓取热榜数据（如启用且调度允许采集）
+            if schedule.collect:
+                results, id_to_name, failed_ids = self._crawl_data()
+            else:
+                results, id_to_name, failed_ids = {}, {}, []
 
-            # 执行模式策略，传递 RSS 数据用于合并推送
+            # 2. 抓取 RSS 数据（如启用且调度允许采集）
+            if schedule.collect:
+                rss_items, rss_new_items, raw_rss_items, rss_new_urls = self._crawl_rss_data()
+            else:
+                rss_items, rss_new_items, raw_rss_items, rss_new_urls = None, None, None, set()
+
+            # 3. 抓取联网搜索数据（如启用，支持独立于热榜/RSS 的调度控制）
+            search_items, search_new_items = self._crawl_web_search_data(schedule=schedule)
+
+            # 4. 执行模式策略，传递三大数据源进行统一分析、报告生成与合并推送
             self._execute_mode_strategy(
                 mode_strategy, results, id_to_name, failed_ids,
                 rss_items=rss_items, rss_new_items=rss_new_items,
-                raw_rss_items=raw_rss_items, rss_new_urls=rss_new_urls
+                raw_rss_items=raw_rss_items, rss_new_urls=rss_new_urls,
+                search_items=search_items, search_new_items=search_new_items,
+                schedule=schedule,
             )
 
         except Exception as e:
@@ -1734,412 +2001,8 @@ class NewsAnalyzer:
             self.ctx.cleanup()
 
 
-def _record_doctor_result(results: List[Tuple[str, str, str]], status: str, item: str, detail: str) -> None:
-    """记录并打印 doctor 检查结果"""
-    icon_map = {
-        "pass": "✅",
-        "warn": "⚠️",
-        "fail": "❌",
-    }
-    icon = icon_map.get(status, "•")
-    results.append((status, item, detail))
-    print(f"{icon} {item}: {detail}")
-
-
-def _save_doctor_report(
-    results: List[Tuple[str, str, str]],
-    pass_count: int,
-    warn_count: int,
-    fail_count: int,
-    config_path: Optional[str],
-) -> None:
-    """保存 doctor 体检报告到 JSON 文件"""
-    report = {
-        "version": __version__,
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "config_path": config_path or os.environ.get("CONFIG_PATH", "config/config.yaml"),
-        "summary": {
-            "pass": pass_count,
-            "warn": warn_count,
-            "fail": fail_count,
-            "ok": fail_count == 0,
-        },
-        "checks": [
-            {"status": status, "item": item, "detail": detail}
-            for status, item, detail in results
-        ],
-    }
-
-    try:
-        output_dir = Path("output") / "meta"
-        output_dir.mkdir(parents=True, exist_ok=True)
-        output_path = output_dir / "doctor_report.json"
-        output_path.write_text(
-            json.dumps(report, ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
-        print(f"体检报告已保存: {output_path}")
-    except Exception as e:
-        print(f"⚠️ 体检报告保存失败: {e}")
-
-
-def _run_doctor(config_path: Optional[str] = None) -> bool:
-    """运行环境体检"""
-    print("=" * 60)
-    print(f"TrendRadar v{__version__} 环境体检")
-    print("=" * 60)
-
-    results: List[Tuple[str, str, str]] = []
-    config = None
-
-    # 1) Python 版本检查
-    py_ok = sys.version_info >= (3, 10)
-    py_version = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
-    if py_ok:
-        _record_doctor_result(results, "pass", "Python版本", f"{py_version} (满足 >= 3.10)")
-    else:
-        _record_doctor_result(results, "fail", "Python版本", f"{py_version} (不满足 >= 3.10)")
-
-    # 2) 关键文件检查
-    if config_path is None:
-        config_path = os.environ.get("CONFIG_PATH", "config/config.yaml")
-
-    required_files = [
-        (config_path, "主配置文件"),
-        ("config/frequency_words.txt", "关键词文件"),
-    ]
-    optional_files = [
-        ("config/timeline.yaml", "调度文件"),
-    ]
-
-    for path_str, desc in required_files:
-        if Path(path_str).exists():
-            _record_doctor_result(results, "pass", desc, f"已找到: {path_str}")
-        else:
-            _record_doctor_result(results, "fail", desc, f"缺失: {path_str}")
-
-    for path_str, desc in optional_files:
-        if Path(path_str).exists():
-            _record_doctor_result(results, "pass", desc, f"已找到: {path_str}")
-        else:
-            _record_doctor_result(results, "warn", desc, f"未找到: {path_str}（将使用默认调度模板）")
-
-    # 3) 配置加载检查
-    try:
-        config = load_config(config_path)
-        _record_doctor_result(results, "pass", "配置加载", f"加载成功: {config_path}")
-    except Exception as e:
-        _record_doctor_result(results, "fail", "配置加载", f"加载失败: {e}")
-
-    # 后续检查依赖配置对象
-    if config:
-        # 4) 调度配置检查
-        try:
-            ctx = AppContext(config)
-            schedule = ctx.create_scheduler().resolve()
-            detail = f"调度解析成功（report_mode={schedule.report_mode}, ai_mode={schedule.ai_mode}）"
-            _record_doctor_result(results, "pass", "调度配置", detail)
-        except Exception as e:
-            _record_doctor_result(results, "fail", "调度配置", f"解析失败: {e}")
-
-        # 5) AI 配置检查（按功能场景区分严重级别）
-        ai_analysis_enabled = config.get("AI_ANALYSIS", {}).get("ENABLED", False)
-        ai_translation_enabled = config.get("AI_TRANSLATION", {}).get("ENABLED", False)
-        ai_filter_enabled = config.get("FILTER", {}).get("METHOD", "keyword") == "ai"
-        ai_enabled = ai_analysis_enabled or ai_translation_enabled or ai_filter_enabled
-
-        if ai_enabled:
-            try:
-                from trendradar.ai.client import AIClient
-                valid, message = AIClient(config.get("AI", {})).validate_config()
-                if valid:
-                    _record_doctor_result(results, "pass", "AI配置", f"模型: {config.get('AI', {}).get('MODEL', '')}")
-                else:
-                    # AI 分析/翻译是硬依赖；AI 筛选缺失时会自动回退关键词匹配
-                    if ai_analysis_enabled or ai_translation_enabled:
-                        _record_doctor_result(results, "fail", "AI配置", message)
-                    else:
-                        _record_doctor_result(results, "warn", "AI配置", f"{message}（AI 筛选将回退关键词模式）")
-            except Exception as e:
-                _record_doctor_result(results, "fail", "AI配置", f"校验异常: {e}")
-        else:
-            _record_doctor_result(results, "warn", "AI配置", "未启用 AI 功能，跳过校验")
-
-        # 6) 存储配置检查
-        try:
-            storage_cfg = config.get("STORAGE", {})
-            backend = storage_cfg.get("BACKEND", "auto")
-            remote = storage_cfg.get("REMOTE", {})
-            missing_remote_keys = [
-                k for k in ("BUCKET_NAME", "ACCESS_KEY_ID", "SECRET_ACCESS_KEY", "ENDPOINT_URL")
-                if not remote.get(k)
-            ]
-
-            if backend == "remote" and missing_remote_keys:
-                _record_doctor_result(
-                    results, "fail", "存储配置",
-                    f"remote 模式缺少配置: {', '.join(missing_remote_keys)}"
-                )
-            elif backend == "auto" and os.environ.get("GITHUB_ACTIONS") == "true" and missing_remote_keys:
-                _record_doctor_result(
-                    results, "warn", "存储配置",
-                    "GitHub Actions + auto 模式未完整配置远程存储，可能导致数据丢失"
-                )
-            else:
-                sm = AppContext(config).get_storage_manager()
-                _record_doctor_result(results, "pass", "存储配置", f"当前后端: {sm.backend_name}")
-        except Exception as e:
-            _record_doctor_result(results, "fail", "存储配置", f"检查失败: {e}")
-
-        # 7) 通知渠道配置检查
-        channel_details = []
-        channel_issues = []
-        max_accounts = config.get("MAX_ACCOUNTS_PER_CHANNEL", 3)
-
-        # 普通单值/多值渠道
-        for key, name in [
-            ("FEISHU_WEBHOOK_URL", "飞书"),
-            ("DINGTALK_WEBHOOK_URL", "钉钉"),
-            ("WEWORK_WEBHOOK_URL", "企业微信"),
-            ("BARK_URL", "Bark"),
-            ("SLACK_WEBHOOK_URL", "Slack"),
-            ("GENERIC_WEBHOOK_URL", "通用Webhook"),
-        ]:
-            values = parse_multi_account_config(config.get(key, ""))
-            if values:
-                channel_details.append(f"{name}({min(len(values), max_accounts)}个)")
-
-        # Telegram 配对校验
-        tg_tokens = parse_multi_account_config(config.get("TELEGRAM_BOT_TOKEN", ""))
-        tg_chats = parse_multi_account_config(config.get("TELEGRAM_CHAT_ID", ""))
-        if tg_tokens or tg_chats:
-            valid, count = validate_paired_configs(
-                {"bot_token": tg_tokens, "chat_id": tg_chats},
-                "Telegram",
-                required_keys=["bot_token", "chat_id"],
-            )
-            if valid and count > 0:
-                channel_details.append(f"Telegram({min(count, max_accounts)}个)")
-            else:
-                channel_issues.append("Telegram bot_token/chat_id 配置不完整或数量不一致")
-
-        # ntfy 配对校验（token 可选）
-        ntfy_server = config.get("NTFY_SERVER_URL", "")
-        ntfy_topics = parse_multi_account_config(config.get("NTFY_TOPIC", ""))
-        ntfy_tokens = parse_multi_account_config(config.get("NTFY_TOKEN", ""))
-        if ntfy_server and ntfy_topics:
-            if ntfy_tokens:
-                valid, count = validate_paired_configs(
-                    {"topic": ntfy_topics, "token": ntfy_tokens},
-                    "ntfy",
-                )
-                if valid and count > 0:
-                    channel_details.append(f"ntfy({min(count, max_accounts)}个)")
-                else:
-                    channel_issues.append("ntfy topic/token 数量不一致")
-            else:
-                channel_details.append(f"ntfy({min(len(ntfy_topics), max_accounts)}个)")
-
-        # 邮件配置完整性
-        email_ready = all(
-            [
-                config.get("EMAIL_FROM"),
-                config.get("EMAIL_PASSWORD"),
-                config.get("EMAIL_TO"),
-            ]
-        )
-        if email_ready:
-            channel_details.append("邮件")
-        elif any([config.get("EMAIL_FROM"), config.get("EMAIL_PASSWORD"), config.get("EMAIL_TO")]):
-            channel_issues.append("邮件配置不完整（需要 from/password/to 同时配置）")
-
-        if channel_issues and not channel_details:
-            _record_doctor_result(results, "fail", "通知配置", "；".join(channel_issues))
-        elif channel_issues and channel_details:
-            detail = f"可用渠道: {', '.join(channel_details)}；问题: {'；'.join(channel_issues)}"
-            _record_doctor_result(results, "warn", "通知配置", detail)
-        elif channel_details:
-            _record_doctor_result(results, "pass", "通知配置", f"可用渠道: {', '.join(channel_details)}")
-        else:
-            _record_doctor_result(results, "warn", "通知配置", "未配置任何通知渠道")
-
-        # 8) 输出目录可写检查
-        try:
-            output_dir = Path("output")
-            output_dir.mkdir(parents=True, exist_ok=True)
-            probe_file = output_dir / ".doctor_write_probe"
-            probe_file.write_text("ok", encoding="utf-8")
-            probe_file.unlink(missing_ok=True)
-            _record_doctor_result(results, "pass", "输出目录", f"可写: {output_dir}")
-        except Exception as e:
-            _record_doctor_result(results, "fail", "输出目录", f"不可写: {e}")
-
-    pass_count = sum(1 for status, _, _ in results if status == "pass")
-    warn_count = sum(1 for status, _, _ in results if status == "warn")
-    fail_count = sum(1 for status, _, _ in results if status == "fail")
-
-    _save_doctor_report(results, pass_count, warn_count, fail_count, config_path)
-
-    print("-" * 60)
-    print(f"体检结果: ✅ {pass_count} 项通过  ⚠️ {warn_count} 项警告  ❌ {fail_count} 项失败")
-    print("=" * 60)
-
-    if fail_count == 0:
-        print("体检通过。")
-        return True
-
-    print("体检未通过，请先修复失败项。")
-    return False
-
-
-def _build_test_report_data(ctx: AppContext) -> Dict:
-    """构造通知测试用报告数据"""
-    now = ctx.get_time()
-    time_display = now.strftime("%H:%M")
-    title = f"TrendRadar 通知测试消息（{now.strftime('%Y-%m-%d %H:%M:%S')}）"
-
-    return {
-        "stats": [
-            {
-                "word": "连通性测试",
-                "count": 1,
-                "titles": [
-                    {
-                        "title": title,
-                        "source_name": "TrendRadar",
-                        "url": "https://github.com/sansan0/TrendRadar",
-                        "mobile_url": "",
-                        "ranks": [1],
-                        "rank_threshold": ctx.rank_threshold,
-                        "count": 1,
-                        "is_new": True,
-                        "time_display": time_display,
-                        "matched_keyword": "连通性测试",
-                    }
-                ],
-            }
-        ],
-        "failed_ids": [],
-        "new_titles": [],
-        "id_to_name": {},
-    }
-
-
-def _create_test_html_file(ctx: AppContext) -> Optional[str]:
-    """创建邮件测试用 HTML 文件"""
-    try:
-        now = ctx.get_time()
-        output_dir = Path("output") / "html" / ctx.format_date()
-        output_dir.mkdir(parents=True, exist_ok=True)
-        html_path = output_dir / f"notification_test_{ctx.format_time()}.html"
-        html_content = f"""<!DOCTYPE html>
-<html lang="zh-CN">
-<head><meta charset="UTF-8"><title>TrendRadar 通知测试</title></head>
-<body>
-<h2>TrendRadar 通知连通性测试</h2>
-<p>测试时间：{now.strftime('%Y-%m-%d %H:%M:%S')} ({ctx.timezone})</p>
-<p>这是一条测试消息，用于验证邮件渠道是否可达。</p>
-</body>
-</html>"""
-        html_path.write_text(html_content, encoding="utf-8")
-        return str(html_path)
-    except Exception as e:
-        print(f"[测试通知] 创建测试 HTML 失败: {e}")
-        return None
-
-
-def _run_test_notification(config: Dict) -> bool:
-    """发送测试通知到已配置渠道"""
-    from trendradar.notification import NotificationDispatcher
-
-    ctx = AppContext(config)
-
-    try:
-        # 检查是否配置了通知渠道
-        has_notification = any(
-            [
-                config.get("FEISHU_WEBHOOK_URL"),
-                config.get("DINGTALK_WEBHOOK_URL"),
-                config.get("WEWORK_WEBHOOK_URL"),
-                (config.get("TELEGRAM_BOT_TOKEN") and config.get("TELEGRAM_CHAT_ID")),
-                (config.get("EMAIL_FROM") and config.get("EMAIL_PASSWORD") and config.get("EMAIL_TO")),
-                (config.get("NTFY_SERVER_URL") and config.get("NTFY_TOPIC")),
-                config.get("BARK_URL"),
-                config.get("SLACK_WEBHOOK_URL"),
-                config.get("GENERIC_WEBHOOK_URL"),
-            ]
-        )
-        if not has_notification:
-            print("未检测到可用通知渠道，请先在 config.yaml 或环境变量中配置。")
-            return False
-
-        # 测试时固定展示区域，避免用户关闭 HOTLIST 导致测试内容为空
-        test_config = copy.deepcopy(config)
-        test_display = test_config.setdefault("DISPLAY", {})
-        test_regions = test_display.setdefault("REGIONS", {})
-        test_regions.update(
-            {
-                "HOTLIST": True,
-                "NEW_ITEMS": False,
-                "RSS": False,
-                "STANDALONE": False,
-                "AI_ANALYSIS": False,
-            }
-        )
-
-        # 测试时禁用翻译，避免触发额外 AI 调用
-        if "AI_TRANSLATION" in test_config:
-            test_config["AI_TRANSLATION"]["ENABLED"] = False
-
-        proxy_url = test_config.get("DEFAULT_PROXY", "") if test_config.get("USE_PROXY") else None
-        if proxy_url:
-            print("[测试通知] 检测到代理配置，将使用代理发送")
-
-        dispatcher = NotificationDispatcher(
-            config=test_config,
-            get_time_func=ctx.get_time,
-            split_content_func=ctx.split_content,
-            translator=None,
-        )
-
-        report_data = _build_test_report_data(ctx)
-        html_file_path = _create_test_html_file(ctx)
-
-        print("=" * 60)
-        print("通知连通性测试")
-        print("=" * 60)
-
-        results = dispatcher.dispatch_all(
-            report_data=report_data,
-            report_type="通知连通性测试",
-            proxy_url=proxy_url,
-            mode="daily",
-            html_file_path=html_file_path,
-        )
-
-        if not results:
-            print("没有可测试的有效通知渠道（可能配置不完整）。")
-            return False
-
-        print("-" * 60)
-        success_count = 0
-        for channel, ok in results.items():
-            if ok:
-                success_count += 1
-                print(f"✅ {channel}: 测试成功")
-            else:
-                print(f"❌ {channel}: 测试失败")
-
-        print("-" * 60)
-        print(f"测试结果: {success_count}/{len(results)} 个渠道成功")
-        return success_count > 0
-    finally:
-        ctx.cleanup()
-
-
 def main():
     """主程序入口"""
-    # 解析命令行参数
     parser = argparse.ArgumentParser(
         description="TrendRadar - 热点新闻聚合与分析工具",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -2157,44 +2020,28 @@ def main():
   python -m trendradar --test-notification # 测试通知渠道连通性
 """
     )
-    parser.add_argument(
-        "--show-schedule",
-        action="store_true",
-        help="显示当前调度状态"
-    )
-    parser.add_argument(
-        "--doctor",
-        action="store_true",
-        help="运行环境与配置体检"
-    )
-    parser.add_argument(
-        "--test-notification",
-        action="store_true",
-        help="发送测试通知到已配置渠道"
-    )
+    parser.add_argument("--show-schedule", action="store_true", help="显示当前调度状态")
+    parser.add_argument("--doctor", action="store_true", help="运行环境与配置体检")
+    parser.add_argument("--test-notification", action="store_true", help="发送测试通知到已配置渠道")
 
     args = parser.parse_args()
 
     debug_mode = False
     try:
-        # 处理 doctor 命令（不依赖完整运行流程）
         if args.doctor:
-            ok = _run_doctor()
+            ok = run_doctor()
             if not ok:
                 raise SystemExit(1)
             return
 
-        # 先加载配置
         config = load_config()
 
-        # 处理状态查看命令
         if args.show_schedule:
-            _handle_status_commands(config)
+            handle_status_commands(config)
             return
 
-        # 处理通知测试命令
         if args.test_notification:
-            ok = _run_test_notification(config)
+            ok = run_test_notification(config)
             if not ok:
                 raise SystemExit(1)
             return
@@ -2202,23 +2049,19 @@ def main():
         version_url = config.get("VERSION_CHECK_URL", "")
         configs_version_url = config.get("CONFIGS_VERSION_CHECK_URL", "")
 
-        # 统一版本检查（程序版本 + 配置文件版本，只请求一次远程）
         need_update = False
         remote_version = None
         if version_url:
             need_update, remote_version = check_all_versions(version_url, configs_version_url)
 
-        # 复用已加载的配置，避免重复加载
         analyzer = NewsAnalyzer(config=config)
 
-        # 设置更新信息（复用已获取的远程版本，不再重复请求）
         if analyzer.is_github_actions and need_update and remote_version:
             analyzer.update_info = {
                 "current_version": __version__,
                 "remote_version": remote_version,
             }
 
-        # 获取 debug 配置
         debug_mode = analyzer.ctx.config.get("DEBUG", False)
         analyzer.run()
     except FileNotFoundError as e:
@@ -2231,62 +2074,6 @@ def main():
         print(f"❌ 程序运行错误: {e}")
         if debug_mode:
             raise
-
-
-def _handle_status_commands(config: Dict) -> None:
-    """处理状态查看命令 - 显示当前调度状态"""
-    from trendradar.context import AppContext
-
-    ctx = AppContext(config)
-
-    print("=" * 60)
-    print(f"TrendRadar v{__version__} 调度状态")
-    print("=" * 60)
-
-    try:
-        scheduler = ctx.create_scheduler()
-        schedule = scheduler.resolve()
-
-        now = ctx.get_time()
-        date_str = ctx.format_date()
-
-        print(f"\n⏰ 当前时间: {now.strftime('%Y-%m-%d %H:%M:%S')} ({ctx.timezone})")
-        print(f"📅 当前日期: {date_str}")
-
-        print(f"\n📋 调度信息:")
-        print(f"  日计划: {schedule.day_plan}")
-        if schedule.period_key:
-            print(f"  当前时间段: {schedule.period_name or schedule.period_key} ({schedule.period_key})")
-        else:
-            print(f"  当前时间段: 无（使用默认配置）")
-
-        print(f"\n🔧 行为开关:")
-        print(f"  采集数据: {'✅ 是' if schedule.collect else '❌ 否'}")
-        print(f"  AI 分析:  {'✅ 是' if schedule.analyze else '❌ 否'}")
-        print(f"  推送通知: {'✅ 是' if schedule.push else '❌ 否'}")
-        print(f"  报告模式: {schedule.report_mode}")
-        print(f"  AI 模式:  {schedule.ai_mode}")
-
-        if schedule.period_key:
-            print(f"\n🔁 一次性控制:")
-            if schedule.once_analyze:
-                already_analyzed = scheduler.already_executed(schedule.period_key, "analyze", date_str)
-                print(f"  AI 分析:  仅一次 {'(今日已执行 ⚠️)' if already_analyzed else '(今日未执行 ✅)'}")
-            else:
-                print(f"  AI 分析:  不限次数")
-            if schedule.once_push:
-                already_pushed = scheduler.already_executed(schedule.period_key, "push", date_str)
-                print(f"  推送通知: 仅一次 {'(今日已执行 ⚠️)' if already_pushed else '(今日未执行 ✅)'}")
-            else:
-                print(f"  推送通知: 不限次数")
-
-    except Exception as e:
-        print(f"\n❌ 获取调度状态失败: {e}")
-
-    print("\n" + "=" * 60)
-
-    # 清理资源
-    ctx.cleanup()
 
 
 if __name__ == "__main__":

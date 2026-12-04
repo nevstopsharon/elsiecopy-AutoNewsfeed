@@ -484,7 +484,16 @@ class AIAnalyzer:
             messages.append({"role": "system", "content": self.system_prompt})
         messages.append({"role": "user", "content": user_prompt})
 
-        return self.client.chat(messages)
+        options = {}
+        if self.client.model.startswith("deepseek/deepseek-v4"):
+            # 本报告只使用最终正文，避免推理耗尽输出额度。
+            extra_body = self.client.extra_params.get("extra_body") or {}
+            options["extra_body"] = {"thinking": {"type": "disabled"}, **extra_body}
+        response = self.client.chat(messages, **options)
+        if not response.strip():
+            print("[AI] 分析接口未返回正文，重新请求一次")
+            response = self.client.chat(messages, **options)
+        return response
 
     def _retry_fix_json(self, original_response: str, error_msg: str) -> Optional[AIAnalysisResult]:
         """

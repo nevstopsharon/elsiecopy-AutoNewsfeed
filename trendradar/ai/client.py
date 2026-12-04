@@ -111,6 +111,8 @@ class AIClient:
                 item.get("text", str(item)) if isinstance(item, dict) else str(item)
                 for item in content
             )
+        if not (content or "").strip():
+            print(f"[AI] 正文为空，finish_reason={response.choices[0].finish_reason}")
         return content or ""
 
     def validate_config(self) -> tuple[bool, str]:

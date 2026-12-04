@@ -31,6 +31,11 @@
 赌博
 色情
 擦边
+# 股票交易和市场行情；保留消费、采购、项目预算和产品新闻。
+/股票|股价|股市|股指|个股|炒股|荐股|选股|概念股|成分股|龙头股|牛股|题材股|板块轮动|涨停|跌停|沪指|沪深|深成指|创业板指|上证指数|北证50|恒生指数|恒指|标普500|道琼斯|纳斯达克指数|纳指|美股|港股|(?<![A-Za-z])A股|每股收益|市盈率|股息率|股息|分红派息|券商评级|龙虎榜|北向资金|主力净流入|市值蒸发|总市值|股东减持|股东增持|融资融券|目标价|新股申购|股票回购|融券|大盘收盘/
+/\b(stock markets?|stock prices?|stock picks?|stock splits?|stock buybacks?|stocks|stock trad(?:e|es|ing)|stock futures|stock indices|stock index|share prices?|price targets?|earnings per share|dividend yield|equity markets?|bull market|bear market|shares? of|index funds?|ETFs?|S&P\s*500|Dow Jones|Nasdaq (?:Composite|100)|Hang Seng Index)\b/
+/\b(?:shares?|stock)\b.{0,28}\b(?:surges?|soars?|jumps?|rallies|rally|rises?|slips?|falls?|drops?|plunges?|tumbles?|gains?|climbs?|trading|valuation|buyback)\b/
+/\b(?:Tesla|Nvidia|Apple|Amazon|Microsoft|Alphabet|Meta|OpenAI)\s+(?:stock|shares)\b|\b(?:NYSE|NASDAQ)\s*:\s*[A-Z]{1,5}\b|\$[A-Z]{1,5}\b/
 
 
 # ───────────────────────────────────────────────────────────────

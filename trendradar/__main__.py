@@ -508,6 +508,13 @@ class NewsAnalyzer:
                 }
         return title_info
 
+    def _report_exclusions(self):
+        """独立榜单和联网搜索也遵循全局屏蔽词，不要求命中关注词组。"""
+        try:
+            return self.ctx.load_frequency_words(self.frequency_file)[2]
+        except FileNotFoundError:
+            return []
+
     def _prepare_standalone_data(
         self,
         results: Dict,
@@ -543,6 +550,7 @@ class NewsAnalyzer:
         if not platform_ids and not rss_feed_ids:
             return None
 
+        exclusions = self._report_exclusions()
         standalone_data = {
             "platforms": [],
             "rss_feeds": [],
@@ -568,6 +576,8 @@ class NewsAnalyzer:
 
             items = []
             for title, title_data in platform_titles.items():
+                if not self.ctx.matches_word_groups(title, [], [], exclusions):
+                    continue
                 # 获取元信息（如果有 title_info）
                 meta = {}
                 if title_info and platform_id in title_info and title in title_info[platform_id]:
@@ -625,7 +635,7 @@ class NewsAnalyzer:
             feed_items_map = {}
             for item in rss_items:
                 feed_id = item.get("feed_id", "")
-                if feed_id in rss_feed_ids:
+                if feed_id in rss_feed_ids and self.ctx.matches_word_groups(item.get("title", ""), [], [], exclusions):
                     if feed_id not in feed_items_map:
                         feed_items_map[feed_id] = {
                             "name": item.get("feed_name", feed_id),
@@ -1344,6 +1354,7 @@ class NewsAnalyzer:
                 except (ValueError, TypeError):
                     pass
 
+        exclusions = self._report_exclusions()
         for feed_id, items in items_dict.items():
             # 确定此 feed 的 max_age_days
             max_days = feed_max_age_map.get(feed_id)
@@ -1351,6 +1362,8 @@ class NewsAnalyzer:
                 max_days = default_max_age_days
 
             for item in items:
+                if not self.ctx.matches_word_groups(item.title, [], [], exclusions):
+                    continue
                 # 应用新鲜度过滤（仅在启用时）
                 if freshness_enabled and max_days > 0:
                     if item.published_at and not is_within_days(item.published_at, max_days, timezone):
@@ -1613,6 +1626,8 @@ class NewsAnalyzer:
         if not search_display_enabled:
             return None, None
 
+        exclusions = self._report_exclusions()
+
         def _format_groups(items_map: Dict, mark_all_new: bool = False) -> List[Dict]:
             ordered_ids = []
             if topics_order:
@@ -1625,7 +1640,13 @@ class NewsAnalyzer:
 
             groups: List[Dict] = []
             for tid in ordered_ids:
-                raw_list = items_map.get(tid, [])
+                raw_list = [
+                    item for item in items_map.get(tid, [])
+                    if self.ctx.matches_word_groups(
+                        " ".join(filter(None, (item.title, item.snippet, item.summary))),
+                        [], [], exclusions,
+                    )
+                ]
                 if not raw_list:
                     continue
                 # 按质量分和发布时间排序

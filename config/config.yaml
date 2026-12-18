@@ -140,6 +140,33 @@ rss:
     - id: x-elonmusk
       name: 马斯克
       url: https://fxtwitter.com/elonmusk/feed.xml
+    - id: x-ehuanglu
+      name: el.cine
+      url: https://fxtwitter.com/EHuanglu/feed.xml
+    - id: x-pjaccetturo
+      name: PJ Ace
+      url: https://fxtwitter.com/PJaccetturo/feed.xml
+    - id: x-martinnebelong
+      name: Martin Nebelong
+      url: https://fxtwitter.com/MartinNebelong/feed.xml
+    - id: x-simonw
+      name: Simon Willison
+      url: https://fxtwitter.com/simonw/feed.xml
+    - id: x-bcherny
+      name: Boris Cherny
+      url: https://fxtwitter.com/bcherny/feed.xml
+    - id: x-emollick
+      name: Ethan Mollick
+      url: https://fxtwitter.com/emollick/feed.xml
+    - id: x-khazix0918
+      name: 数字生命卡兹克
+      url: https://fxtwitter.com/Khazix0918/feed.xml
+    - id: x-karpathy
+      name: Andrej Karpathy
+      url: https://fxtwitter.com/karpathy/feed.xml
+    - id: x-drfeifei
+      name: 李飞飞
+      url: https://fxtwitter.com/drfeifei/feed.xml
     - id: "hacker-news"
       name: "Hacker News"
       url: "https://hnrss.org/frontpage"
@@ -300,13 +327,13 @@ display:
     rss: true                         # RSS 订阅区域（true=显示并分析, false=隐藏并跳过分析）
     web_search: true                  # 联网搜索区域（true=显示, false=隐藏）
     standalone: true                 # 独立展示区：完整热榜/RSS，不受关键词过滤（true=显示, false=隐藏）
-    ai_analysis: true                 # AI 分析区域（true=显示, false=隐藏）
+    ai_analysis: false                 # AI 分析区域（true=显示, false=隐藏）
 
   # 独立展示区：将指定平台/RSS 完整展示，不受关键词过滤
   # 推送展示由 regions.standalone 控制，AI 分析由 ai_analysis.include_standalone 控制
   standalone:
     platforms: ["steam", "tencent-hot", "toutiao", "baidu", "wallstreetcn-hot", "thepaper", "bilibili-hot-search", "cls-hot", "ifeng", "tieba", "weibo", "douyin", "zhihu"]     # 热榜平台 ID 列表（如 ["zhihu", "weibo"]）
-    rss_feeds: ["x-thsottiaux", "x-realdonaldtrump", "x-elonmusk"]                                # RSS 源 ID 列表（如 ["hacker-news"]）
+    rss_feeds: ["x-thsottiaux", "x-realdonaldtrump", "x-elonmusk", "x-ehuanglu", "x-pjaccetturo", "x-martinnebelong", "x-simonw", "x-bcherny", "x-emollick", "x-khazix0918", "x-karpathy", "x-drfeifei"]                                # RSS 源 ID 列表（如 ["hacker-news"]）
     max_items: 3                                # 每个源最多展示条数（0=不限制）
 
 
@@ -472,7 +499,7 @@ ai:
 # 9. AI 分析功能（模型配置见上方 ai 段）
 # ===============================================================
 ai_analysis:
-  enabled: true                     # 是否启用 AI 分析（true=启用, false=关闭）—— 总开关
+  enabled: false                     # 是否启用 AI 分析（true=启用, false=关闭）—— 总开关
                                     # 开启 schedule 后此项仍为总开关：false=永远不分析，true=由调度控制
 
   language: "Chinese"               # 分析报告语言（如 "English", "Korean", "法语"）
